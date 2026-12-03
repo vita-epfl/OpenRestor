@@ -186,7 +186,7 @@ Labels are limited to:
 - **Manage secrets, network policy, private evaluation mounts, and output permissions**
   - Labels: `task`
   - Description: Configure credentials, network isolation, private-data mounts, and output ACLs for evaluation.
-  - Acceptance: Security review passes; private evaluation audio is not accessible to submissions.
+  - Acceptance: Security review passes; only the degraded inputs required for a run are exposed to its sandbox, while clean references, manifests and other hidden inputs remain private. Bound outputs and logs because submitted code necessarily sees its input audio.
 
 - **Store submission manifests, container digests, logs, outputs, checksums, and metrics securely**
   - Labels: `task`
@@ -197,6 +197,12 @@ Labels are limited to:
   - Labels: `feat`
   - Description: Provide an organizer-facing status/log view that shows run health and failures without revealing evaluation audio.
   - Acceptance: Organizers can view logs/status; evaluation audio paths/content are redacted.
+
+---
+
+## Website and evaluation decisions for ENAC IT
+
+See [the ENAC IT discussion brief](enac_it_website_discussion.md) for track selection, informed/blind Simple, result categories, hidden data security and failed-run handling. These are proposals for joint review, not claims that the website already supports them.
 
 ---
 

@@ -19,3 +19,7 @@ A release is identified by its code commit, versioned configs, clean and degrade
 ## Ownership
 
 Research/audio owns the benchmark behavior and approval. IT owns secure, reproducible execution, storage, logging, monitoring, and public/private access control. The operational details are in docs/it_handoff.md.
+
+## Proposed next benchmark design
+
+The planned three tracks and their three hidden evaluation sets are described in [the six-dataset plan](six_dataset_evaluation_plan.md). Synthetic Simple participants can choose informed or blind access as proposed in [the submission contract](dataset_submission_contract_v2.md). These proposals do not change frozen datasets or imply a deployed service.
