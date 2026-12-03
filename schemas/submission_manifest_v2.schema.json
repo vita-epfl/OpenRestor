@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenRestor dataset submission proposal v2",
+  "type": "object",
+  "required": [
+    "submission_id",
+    "image",
+    "inference_command",
+    "dataset",
+    "coverage"
+  ],
+  "properties": {
+    "submission_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inference_command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset": {
+      "enum": [
+        "synthetic_simple",
+        "blind_synthetic",
+        "blind_real"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "full",
+        "partial"
+      ]
+    },
+    "supported_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "degradation_access": {
+      "enum": [
+        "informed",
+        "blind"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dataset": {
+            "enum": [
+              "blind_synthetic",
+              "blind_real"
+            ]
+          }
+        },
+        "required": [
+          "dataset"
+        ]
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "const": "full"
+          }
+        },
+        "not": {
+          "required": [
+            "supported_classes"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "coverage": {
+            "const": "partial"
+          }
+        },
+        "required": [
+          "coverage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataset": {
+            "const": "synthetic_simple"
+          }
+        },
+        "required": [
+          "supported_classes"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dataset": {
+            "const": "synthetic_simple"
+          }
+        },
+        "required": [
+          "dataset"
+        ]
+      },
+      "then": {
+        "required": [
+          "degradation_access"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dataset": {
+            "enum": [
+              "blind_synthetic",
+              "blind_real"
+            ]
+          }
+        },
+        "required": [
+          "dataset"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "degradation_access"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "degradation_access": {
+            "const": "blind"
+          }
+        },
+        "required": [
+          "degradation_access"
+        ]
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "const": "full"
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}
