@@ -32,9 +32,15 @@ jobs:
         with:
           python-version: "3.11"
       - run: uv sync
+      # The fidelity suite runs on CPUs. Avoid downloading the multi-gigabyte
+      # CUDA dependency stack on GitHub's CPU-only runners.
+      - name: Install CPU fidelity backends
+        run: |
+          uv pip install --python .venv/bin/python --index https://download.pytorch.org/whl/cpu 'torch==2.9.1+cpu' 'torchaudio==2.9.1+cpu'
+          uv pip install --python .venv/bin/python --no-deps 'pyohrli @ git+https://github.com/google/zimtohrli.git@bca3c9cdaa505b2c1c2c4ef083c514db9f5f1d94'
       - name: "Smoke: validate degradations config (from old CI)"
-        run: uv run openrestor-degrade validate-config --config configs/degradations/single/v0_1.yaml
+        run: uv run --no-sync openrestor-degrade validate-config --config configs/degradations/single/v0_1.yaml
       - name: "Smoke: validate index fixture (from old CI)"
-        run: uv run python -m openrestor.validation.cli index --input tests/fixtures/index.json
+        run: uv run --no-sync python -m openrestor.validation.cli index --input tests/fixtures/index.json
       - name: Run full test suite
-        run: uv run pytest -v
+        run: uv run --no-sync pytest -v

@@ -2195,6 +2195,13 @@ perceptual = [
     { name = "torch" },
     { name = "torchaudio" },
 ]
+rmmsnr = [
+    { name = "torch" },
+    { name = "torchaudio" },
+]
+zimtohrli = [
+    { name = "pyohrli" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -2222,14 +2229,17 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.7" },
     { name = "numpy", specifier = ">=1.24" },
     { name = "pyloudnorm", specifier = ">=0.1" },
+    { name = "pyohrli", marker = "extra == 'zimtohrli'", git = "https://github.com/google/zimtohrli.git?rev=bca3c9cdaa505b2c1c2c4ef083c514db9f5f1d94" },
     { name = "pyroomacoustics", specifier = ">=0.7,<0.10" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", specifier = ">=1.10" },
     { name = "soundfile", specifier = ">=0.12" },
     { name = "torch", marker = "extra == 'perceptual'", specifier = ">=2.9,<2.10" },
+    { name = "torch", marker = "extra == 'rmmsnr'", specifier = ">=2.9,<3" },
     { name = "torchaudio", marker = "extra == 'perceptual'", specifier = ">=2.9,<2.10" },
+    { name = "torchaudio", marker = "extra == 'rmmsnr'", specifier = ">=2.9,<3" },
 ]
-provides-extras = ["perceptual"]
+provides-extras = ["rmmsnr", "zimtohrli", "perceptual"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2717,6 +2727,14 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/9a/0a/d8c8535346f63ff85c8743383438a74b5c0e3394d90e898b2cd1a2fac705/pymdown_extensions-12.2.tar.gz", hash = "sha256:02da896c362b548d85123e7a377a40024ea6ea938b4e45ca064e408afd994b64", size = 870226, upload-time = "2026-10-10T13:01:20.494Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/79/a5/30b1a3d82219cbe5e6661cd7053791dc3a3743547ebf31f3366429d84516/pymdown_extensions-12.2-py3-none-any.whl", hash = "sha256:caea66e916b4cfe987b5dabb0a78558e3506988f6353812b0b0288be8f976c16", size = 277518, upload-time = "2026-10-10T13:01:18.601Z" },
+]
+
+[[package]]
+name = "pyohrli"
+version = "0.2.1"
+source = { git = "https://github.com/google/zimtohrli.git?rev=bca3c9cdaa505b2c1c2c4ef083c514db9f5f1d94#bca3c9cdaa505b2c1c2c4ef083c514db9f5f1d94" }
+dependencies = [
+    { name = "numpy" },
 ]
 
 [[package]]

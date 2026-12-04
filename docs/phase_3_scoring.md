@@ -37,7 +37,25 @@ openrestor-score score \
   --output-dir baseline/scores
 ```
 
-CPU scoring writes `scores.json`, `per_item_scores.jsonl`, `restoration_metadata.jsonl`, `report.md`, and `failures.json`. These are diagnostic metrics only; they define no rank or aggregate.
+Install the principal metrics with `pip install '.[rmmsnr,zimtohrli]'`. The default
+`cpu_fidelity_v1_0` pack reports RMMSNR, Zimtohrli and their restoration gains
+as its principal columns. MMSNR, SI-SDR and MR-STFT remain secondary comparison
+baselines; the existing diagnostics are retained. The scorer reports each metric
+separately and does not invent a composite score or automatic rank.
+
+CPU scoring writes `scores.json`, `per_item_scores.jsonl`, `restoration_metadata.jsonl`,
+`report.md`, and `failures.json`. The first two contain degraded and restored
+scores, direction-corrected improvements, and RMMSNR linear errors. The principal
+improvements also appear as `restoration_gain`, an alias of the existing
+`improvement` field. The report includes item-weighted means, per-degradation,
+per-severity and crossed groups,
+plus separate macro means across observed degradations and severities. Configuration
+SHA-256, metric versions, parameters, input rates and package versions are recorded
+in `scores.json`. A macro mean weights each observed group equally; it is not the
+mean over items when groups have different sizes.
+
+See [RMMSNR and Zimtohrli](rmmsnr_zimtohrli.md) for formulas, configuration,
+limitations, the held-out ODAQ evaluation and interpretation of gains.
 
 ## GPU Perceptual Metrics
 
@@ -64,3 +82,14 @@ openrestor-score perceptual \
 ```
 
 The GPU-only command writes `perceptual_scores.json`, `per_item_perceptual_scores.jsonl`, `restoration_metadata.jsonl`, `perceptual_report.md`, and `perceptual_failures.json`. It reports CLAP cosine similarity, FADTK restored-vs-clean and FADTK restored-vs-FMA-Pop, and Audiobox CE/CU/PC/PQ. Higher is better for CLAP and Audiobox; lower is better for FAD. Every reported improvement is positive when restored audio is better than degraded audio.
+
+
+## Metric dependencies and compatibility
+
+Zimtohrli uses the pinned official [implementation](https://github.com/google/zimtohrli)
+and requires Git and a C++ compiler at install time. To reproduce the earlier
+RMMSNR compression, set `rmmsnr.gamma: 0.3`; the default is now `0.2`. Both
+metrics can be disabled explicitly in a custom configuration for older workflows.
+MMSNR can likewise be disabled, but then it is omitted from the secondary table.
+The original `mrstft` and `si_sdr_db` output keys and existing diagnostics remain
+available. Compare results only with the same metric version and configuration.

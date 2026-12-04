@@ -1,0 +1,67 @@
+{
+  "frozen_before_evaluation": true,
+  "selection_subset": "development music Q1\u2013Q5; no anchors or hidden references",
+  "predeclared_rule": "Start with gamma 0.3 multiresolution; adopt best alternate gamma only if dev Spearman improves by at least 0.02; adopt best individual resolution (gamma 0.3) only if it exceeds selected multiresolution by at least 0.05. RMS matching on; external alignment off.",
+  "dev_results": {
+    "rmmsnr_gamma_0.1": {
+      "spearman": 0.683265306122449,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_gamma_0.15": {
+      "spearman": 0.790252100840336,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_gamma_0.2": {
+      "spearman": 0.8520048019207683,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_gamma_0.25": {
+      "spearman": 0.8444177671068427,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_gamma_0.3": {
+      "spearman": 0.8089795918367347,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_gamma_0.5": {
+      "spearman": 0.5875150060024009,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_fft_256": {
+      "spearman": 0.6975750300120047,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_fft_1024": {
+      "spearman": 0.7776710684273709,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_fft_4096": {
+      "spearman": 0.8095558223289315,
+      "n": 50,
+      "source_groups": 6
+    },
+    "rmmsnr_fft_8192": {
+      "spearman": 0.7642256902761104,
+      "n": 50,
+      "source_groups": 6
+    }
+  },
+  "selected_metric": "rmmsnr_gamma_0.2",
+  "development_source_groups": [
+    "01b_trumpet",
+    "04_choral",
+    "11_guitar",
+    "20c_accordion",
+    "27_castanets",
+    "AmateurOnPurpose"
+  ],
+  "manifest_sha256": "fbb40752f72245c4de4041d4ed997894a8d5ed1276ac5017ccd9a621129fa799"
+}
