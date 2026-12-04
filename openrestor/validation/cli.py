@@ -16,6 +16,7 @@ def main() -> None:
             "index",
             "degradation_tracking",
             "submission_manifest",
+            "submission_manifest_v2",
             "restoration_outputs",
             "restoration_metadata",
             "scores",
