@@ -662,6 +662,8 @@ def bandwidth_filtering(
         result = signal.resample_poly(down, sample_rate, intermediate, axis=0)
         result = match_length(result.astype(np.float32), len(audio))
     else:
+        if str(params.get("preset", "butterworth")) == "historical_cosine_fft":
+            return historical_cosine_lowpass(audio, sample_rate, params, rng)
         # Keep the SonicMaster/ARIEL clarity filter available as a canonical
         # low-pass preset while retaining the configurable Butterworth form.
         if str(params.get("preset", "butterworth")) in {"sonicmaster", "clarity"}:
@@ -676,6 +678,58 @@ def bandwidth_filtering(
             audio, sample_rate, "lowpass", float(params.get("cutoff_hz", 8_000)), order=4
         )
     return limit_audio(result), {**params, "variant": variant}
+
+
+def historical_cosine_lowpass(
+    audio: np.ndarray, sample_rate: int, params: dict[str, Any], rng: np.random.Generator
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Apply a zero-phase FFT low-pass with a cosine amplitude transition.
+
+    The default distribution follows the historical bandwidth-extension LoRA
+    design. Parameters may be fixed explicitly for reproducible comparisons.
+    """
+    if audio.ndim not in (1, 2) or audio.shape[0] == 0 or sample_rate <= 0:
+        raise ValueError("Expected non-empty mono or multichannel audio and a positive sample rate")
+    cutoff = float(params["cutoff_hz"]) if "cutoff_hz" in params else float(rng.uniform(3000, 7500))
+    if "stop_hz" in params:
+        stop = float(params["stop_hz"])
+        width = stop / cutoff - 1 if cutoff else float("nan")
+    else:
+        if "transition_width_ratio" in params:
+            width = float(params["transition_width_ratio"])
+        else:
+            lower, upper = ((0.12, 0.24), (0.30, 0.55))[int(rng.integers(0, 2))]
+            width = float(rng.uniform(lower, upper))
+        stop = cutoff * (1 + width)
+    floor_db = float(params["floor_db"]) if "floor_db" in params else float(rng.uniform(-105, -75))
+    if not (math.isfinite(cutoff) and math.isfinite(stop) and 0 < cutoff < stop <= sample_rate / 2):
+        raise ValueError("Expected 0 < cutoff_hz < stop_hz <= Nyquist frequency")
+    if not math.isfinite(floor_db) or floor_db > 0:
+        raise ValueError("floor_db must be finite and no greater than zero")
+    if "stop_hz" in params and "transition_width_ratio" in params:
+        if not math.isclose(
+            width, float(params["transition_width_ratio"]), rel_tol=1e-9, abs_tol=1e-9
+        ):
+            raise ValueError("stop_hz and transition_width_ratio disagree")
+    frequencies = np.fft.rfftfreq(audio.shape[0], d=1 / sample_rate)
+    floor = 10 ** (floor_db / 20)
+    position = np.clip((frequencies - cutoff) / (stop - cutoff), 0, 1)
+    mask = floor + (1 - floor) * 0.5 * (1 + np.cos(np.pi * position))
+    if audio.ndim == 2:
+        mask = mask[:, None]
+    filtered = np.fft.irfft(np.fft.rfft(audio, axis=0) * mask, n=audio.shape[0], axis=0)
+    peak = float(np.max(np.abs(filtered)))
+    gain = min(1.0, 0.98 / peak) if peak else 1.0
+    return limit_audio(filtered), {
+        **params,
+        "variant": "lowpass",
+        "preset": "historical_cosine_fft",
+        "cutoff_hz": cutoff,
+        "stop_hz": stop,
+        "transition_width_ratio": width,
+        "floor_db": floor_db,
+        "peak_limit_gain": gain,
+    }
 
 
 def noise_interference(
