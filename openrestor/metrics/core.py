@@ -167,11 +167,84 @@ def _si_ratio(reference: np.ndarray, estimate: np.ndarray) -> float:
     )
 
 
+def zimtohrli_distance(reference: np.ndarray, estimate: np.ndarray, sample_rate: int) -> float:
+    """Mean per-channel Zimtohrli distance; preserve stereo channel differences."""
+    try:
+        import pyohrli
+    except ImportError as error:
+        raise RuntimeError(
+            "Install the optional Zimtohrli backend: pip install '.[zimtohrli]'"
+        ) from error
+    reference = np.asarray(reference, dtype=np.float32)
+    estimate = np.asarray(estimate, dtype=np.float32)
+    if reference.shape != estimate.shape or reference.ndim != 2 or not reference.size:
+        raise ValueError("Zimtohrli requires nonempty, matching (samples, channels) arrays")
+    if not np.isfinite(reference).all() or not np.isfinite(estimate).all():
+        raise ValueError("Zimtohrli requires finite audio samples")
+    if np.max(np.abs(reference)) > 1 or np.max(np.abs(estimate)) > 1:
+        raise ValueError("Zimtohrli requires samples within [-1, 1]")
+    if sample_rate != 48000:
+        reference = librosa.resample(reference.T, orig_sr=sample_rate, target_sr=48000).T
+        estimate = librosa.resample(estimate.T, orig_sr=sample_rate, target_sr=48000).T
+        if np.max(np.abs(reference)) > 1 or np.max(np.abs(estimate)) > 1:
+            raise ValueError("Zimtohrli requires resampled samples within [-1, 1]")
+    metric = pyohrli.Pyohrli()
+    distances = [
+        float(metric.distance(reference[:, i], estimate[:, i])) for i in range(reference.shape[1])
+    ]
+    if not np.isfinite(distances).all():
+        raise ValueError("Zimtohrli returned a non-finite distance")
+    return float(np.mean(distances))
+
+
+def zimtohrli_triplet(
+    reference: np.ndarray,
+    degraded: np.ndarray,
+    restored: np.ndarray,
+    sample_rate: int,
+    level_handling: str = "common_peak",
+    fixed_gain: float | None = None,
+) -> tuple[float, float, float]:
+    """Use one peak-safe gain across the three signals to compare distances fairly."""
+    if level_handling not in ("common_peak", "reject", "fixed"):
+        raise ValueError("Zimtohrli level_handling must be common_peak, reject or fixed")
+    if level_handling == "fixed" and (
+        fixed_gain is None or not np.isfinite(fixed_gain) or not 0 < fixed_gain <= 1
+    ):
+        raise ValueError("Zimtohrli fixed_gain must be finite and in (0, 1]")
+    audio = [np.asarray(x, dtype=np.float32) for x in (reference, degraded, restored)]
+    if any(a.ndim != 2 or a.shape != audio[0].shape or not a.size for a in audio):
+        raise ValueError("Zimtohrli requires nonempty, matching (samples, channels) arrays")
+    if not all(np.isfinite(a).all() for a in audio):
+        raise ValueError("Zimtohrli requires finite audio samples")
+    if sample_rate != 48000:
+        audio = [librosa.resample(a.T, orig_sr=sample_rate, target_sr=48000).T for a in audio]
+    peak = max(float(np.max(np.abs(a))) for a in audio)
+    if level_handling == "fixed":
+        assert fixed_gain is not None  # Validated above.
+        scale = float(fixed_gain)
+    elif level_handling == "common_peak" and peak:
+        scale = min(1.0, 0.999 / peak)
+    else:
+        scale = 1.0
+    audio = [np.ascontiguousarray(a * scale) for a in audio]
+    return (
+        zimtohrli_distance(audio[0], audio[1], 48000),
+        zimtohrli_distance(audio[0], audio[2], 48000),
+        scale,
+    )
+
+
 def pairwise_metrics(
-    reference: np.ndarray, estimate: np.ndarray, config: dict[str, Any]
+    reference: np.ndarray,
+    estimate: np.ndarray,
+    config: dict[str, Any],
+    *,
+    input_sample_rate: int | None = None,
 ) -> dict[str, float]:
     """Compute deterministic full-clip metrics for canonical stereo audio."""
     sample_rate = int(config["sample_rate"])
+    fidelity_rate = input_sample_rate if input_sample_rate is not None else sample_rate
     analysis = config["analysis"]
     reference = np.asarray(reference, dtype=np.float64)
     estimate = np.asarray(estimate, dtype=np.float64)
@@ -210,7 +283,7 @@ def pairwise_metrics(
             float(np.mean(np.abs(ref_multi - est_multi)) / (np.mean(np.abs(ref_multi)) + EPSILON))
         )
     reverb = _reverb_diagnostics(reference, estimate, sample_rate, analysis)
-    return {
+    result = {
         "l1": float(np.mean(np.abs(error))),
         "rmse": float(np.sqrt(np.mean(error * error))),
         "snr_db": float(10.0 * np.log10((ref_energy + EPSILON) / (error_energy + EPSILON))),
@@ -224,6 +297,26 @@ def pairwise_metrics(
         "spectral_kl": float(np.sum(profile_ref * np.log(profile_ref / profile_est))),
         **reverb,
     }
+    if config.get("zimtohrli", {}).get("enabled", False):
+        result["zimtohrli"] = zimtohrli_distance(reference, estimate, fidelity_rate)
+    use_rmmsnr = config.get("rmmsnr", {}).get("enabled", False)
+    use_mmsnr = config.get("mmsnr", {}).get("enabled", False)
+    if use_rmmsnr or use_mmsnr:
+        try:
+            from .spectral_fidelity import paired_spectral_metrics
+        except ImportError as error:
+            raise RuntimeError("Install the spectral metrics: pip install '.[rmmsnr]'") from error
+        if fidelity_rate == 48000:
+            ref_48, est_48 = reference, estimate
+        else:
+            ref_48 = librosa.resample(reference.T, orig_sr=fidelity_rate, target_sr=48000).T
+            est_48 = librosa.resample(estimate.T, orig_sr=fidelity_rate, target_sr=48000).T
+        result.update(
+            paired_spectral_metrics(
+                ref_48, est_48, config.get("rmmsnr", {}), use_rmmsnr=use_rmmsnr, use_mmsnr=use_mmsnr
+            )
+        )
+    return result
 
 
 def _transfer_impulse(

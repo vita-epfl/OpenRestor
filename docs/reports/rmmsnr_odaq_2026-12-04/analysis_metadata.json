@@ -1,0 +1,9 @@
+{
+  "primary": "Q1-Q5, music, official mean of 26 listeners; no hidden references or anchors",
+  "pearson": "raw score, sign-oriented; no logistic or train-fitted mapping",
+  "bootstrap": "Resample source groups and 26 listener identities jointly; each listener is resampled consistently across stimuli",
+  "seed": 20261204,
+  "partial_haaqi_missing": 0,
+  "selection": "rmmsnr_gamma_0.2",
+  "notes": "Per-method correlations have very few source groups. ODAQ phase robustness is not directly scored by phase-rotation trials."
+}

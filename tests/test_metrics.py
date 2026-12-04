@@ -117,6 +117,8 @@ class MetricTests(TestCase):
             self.assertIn("eq_coloration", report["by_category"])
             self.assertEqual(set(report["by_degradation_class"]), {"single_noise", "single_bright"})
             self.assertAlmostEqual(report["overall"]["l1"]["improvement"], 0.0, places=6)
+            self.assertAlmostEqual(report["overall"]["rmmsnr_db"]["improvement"], 0.0, places=6)
+            self.assertAlmostEqual(report["overall"]["zimtohrli"]["improvement"], 0.0, places=6)
             self.assertTrue((root / "scores/per_item_scores.jsonl").is_file())
             self.assertTrue((root / "scores/report.md").is_file())
             self.assertTrue((root / "scores/failures.json").is_file())

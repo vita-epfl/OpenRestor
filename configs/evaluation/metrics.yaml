@@ -1,7 +1,23 @@
 benchmark_version: v0.1
 submission_id: local
-metric_pack: cpu_core_v0_1
+metric_pack: cpu_fidelity_v1_0
 sample_rate: 44100
+# Install the principal metrics with pip install '.[rmmsnr,zimtohrli]'.
+rmmsnr:
+  enabled: true
+  sample_rate: 48000
+  gamma: 0.2  # Set 0.3 for the earlier experimental configuration.
+  rms_normalize: true
+  gain_method: rms
+  align: false
+  max_shift_ms: 20.0
+  eps: 1.0e-12
+  resolutions: [[256, 64, 24], [1024, 256, 96], [4096, 1024, 192], [8192, 2048, 256]]
+mmsnr:
+  enabled: true
+zimtohrli:
+  enabled: true
+  level_handling: common_peak
 analysis:
   n_fft: 2048
   hop_length: 512

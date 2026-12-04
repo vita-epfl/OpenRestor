@@ -8,6 +8,10 @@ Install the local package with `python -m pip install -e .`. Commands print prog
 
 Start with the [OpenRestor Guide](docs/openrestore_guide.md) for the public artifacts, dataset roles, local validation workflow, degradation pipeline, and submission contract. No new release is implied by the configurations. Use the public scorer to compare compatible outputs.
 
+The [scoring guide](docs/phase_3_scoring.md) describes the principal RMMSNR and
+Zimtohrli scores and restoration gains. See [RMMSNR and Zimtohrli](docs/rmmsnr_zimtohrli.md)
+for their definitions, configuration and validation limits.
+
 ## Repository Context
 
 This repository pins Node.js 20 for Repomix via `.nvmrc`, `.node-version`,
