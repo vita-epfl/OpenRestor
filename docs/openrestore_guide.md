@@ -1,5 +1,9 @@
 # OpenRestore Guide
 
+## Planned benchmark design
+
+The current proposal uses three tracks and three matching organizer-only hidden sets, with informed and blind submission modes for Synthetic Simple. See [the six-dataset plan](six_dataset_evaluation_plan.md) and [the proposed submission contract](dataset_submission_contract_v2.md). Hosting and release depend on implementation, rights and approvals. The historical implementation described below does not by itself establish these capabilities.
+
 ## What OpenRestore Is
 
 OpenRestore is a reproducible benchmark for restoring degraded 30-second music clips. A system receives one degraded 44.1 kHz stereo WAV and produces one restored WAV with the same item ID, channel layout, sample rate, and duration. OpenRestore generates known degradations from clean music, so every scored item has a paired clean reference.
