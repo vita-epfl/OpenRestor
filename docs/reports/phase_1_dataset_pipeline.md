@@ -10,9 +10,9 @@ Phase 1 owns the clean side of the benchmark. Its output is the reference materi
 
 ## Dataset Allocation
 
-This is the Phase 1 implementation of the dataset strategy defined in `OpenRestore.md`. Every benchmark item is a clean 30-second music clip and an OpenRestore-generated degraded counterpart; naturally degraded SonicMaster pairs are not reused.
+This is the Phase 1 implementation of the dataset strategy defined in `OpenRestore.md`. Every benchmark item is a clean 30-second music clip and an OpenRestor-generated degraded counterpart; naturally degraded SonicMaster pairs are not reused.
 
-| Dataset | OpenRestore use | Explicit exclusions |
+| Dataset | OpenRestor use | Explicit exclusions |
 | --- | --- | --- |
 | SonicMaster clean originals | The only default main-track training source. Source-separated held-out items also supply in-distribution validation and the public test split. | Do not use SonicMaster degraded pairs as benchmark or leaderboard data. |
 | Song Describer Dataset (SDD) | Separately reported public transfer/local evaluation, for transfer to curated captioned music. | Never use for main-track training or the in-distribution public test. |

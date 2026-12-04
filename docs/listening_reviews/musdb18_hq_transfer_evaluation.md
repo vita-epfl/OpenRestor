@@ -17,5 +17,5 @@
 
 ## Decision
 
-MUSDB18-HQ mixtures are very good source material and should remain part of the high-quality public transfer-evaluation pool. For the current OpenRestore policy, only full-song mixtures are accepted; stems are
+MUSDB18-HQ mixtures are very good source material and should remain part of the high-quality public transfer-evaluation pool. For the current OpenRestor policy, only full-song mixtures are accepted; stems are
 excluded, and the dataset is not used for main-track training or in-distribution public-test audio.

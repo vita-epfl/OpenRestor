@@ -85,5 +85,5 @@ Listen for:
 ## Decision
 
 ```text
-State whether the dataset passes for its intended OpenRestore role, and list any filtering or follow-up required before release.
+State whether the dataset passes for its intended OpenRestor role, and list any filtering or follow-up required before release.
 ```

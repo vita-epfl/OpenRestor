@@ -222,7 +222,7 @@ See [the ENAC IT discussion brief](enac_it_website_discussion.md) for track sele
 
 - **Publish release artifact bundle to static project website**
   - Labels: `task`
-  - Description: Host downloadable release artifacts on the OpenRestore project website.
+  - Description: Host downloadable release artifacts on the OpenRestor project website.
   - Acceptance: Release files are downloadable from a stable URL.
 
 - **Store hidden evaluation artifacts in internal private storage**

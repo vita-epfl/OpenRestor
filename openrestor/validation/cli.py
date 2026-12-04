@@ -1,4 +1,4 @@
-"""CLI for validating OpenRestore JSON and JSONL artifacts."""
+"""CLI for validating OpenRestor JSON and JSONL artifacts."""
 
 from __future__ import annotations
 

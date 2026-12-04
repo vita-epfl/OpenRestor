@@ -1,23 +1,23 @@
-# OpenRestore
+# OpenRestor
 
-OpenRestore is an open, reproducible benchmark for musical audio restoration. It curates high-quality clean audio, generates controlled single degradations, evaluates restoration systems with reconstruction and perceptual metrics, and publishes datasets, baselines, reports, and a public leaderboard.
+OpenRestor is an open, reproducible benchmark for musical audio restoration. It curates high-quality clean audio, generates controlled single degradations, evaluates restoration systems with reconstruction and perceptual metrics, and publishes datasets, baselines, reports, and a public leaderboard.
 
 Internal application link: [CHORD-VITA application](https://docs.google.com/document/d/1jHbahFTKmkAgQGIGbRLSNHwxb-EY-tgN)
 
 ## Executive Summary
 
-Musical audio restoration research is fragmented across denoising, dereverberation, declipping, bandwidth extension, codec repair, remastering, and general audio cleanup. OpenRestore will provide a shared benchmark for comparing restoration systems on complete musical audio clips, using deterministic degradations, high-quality source material, reproducible evaluation, and transparent metadata.
+Musical audio restoration research is fragmented across denoising, dereverberation, declipping, bandwidth extension, codec repair, remastering, and general audio cleanup. OpenRestor will provide a shared benchmark for comparing restoration systems on complete musical audio clips, using deterministic degradations, high-quality source material, reproducible evaluation, and transparent metadata.
 
 The benchmark should stay focused: one degraded mixed musical signal in, one restored signal out. Participants submit runnable containers, not restored evaluation audio. Organizers run those containers on a hidden evaluation split and publish scores on a leaderboard with an approved-training-pool main track and a separate external-data track.
 
 ## What We Are Building
 
-OpenRestore is a benchmark, not a single model. The main training source should be the clean original audio from SonicMaster Dataset only. Validation and the in-distribution public test use held-out SonicMaster clean audio. SDD (Song Describer Dataset) and MUSDB18-HQ mixture audio form separate public transfer/local-evaluation sets, while the official hidden evaluation set comes from a separate secret custom dataset that is not publicly released. Sound datasets can support degradations, but they are not benchmark music sources. It consists of:
+OpenRestor is a benchmark, not a single model. The main training source should be the clean original audio from SonicMaster Dataset only. Validation and the in-distribution public test use held-out SonicMaster clean audio. SDD (Song Describer Dataset) and MUSDB18-HQ mixture audio form separate public transfer/local-evaluation sets, while the official hidden evaluation set comes from a separate secret custom dataset that is not publicly released. Sound datasets can support degradations, but they are not benchmark music sources. It consists of:
 
 - A SonicMaster-clean training source, held-out SonicMaster validation and public-test sources, plus separate SDD and MUSDB18-HQ mixture public transfer/local-evaluation sources.
 - A deterministic degradation pipeline that creates paired clean/degraded examples and releases the approved degraded counterparts, manifests, and checksums for public development splits where redistribution permits.
 - A JSONL manifest format close to the current restoration pipeline schema.
-- Public train, validation, in-distribution test, and transfer/local-evaluation splits for development and diagnostics, including the OpenRestore-rendered degraded inputs needed for reproducible local evaluation where redistribution permits.
+- Public train, validation, in-distribution test, and transfer/local-evaluation splits for development and diagnostics, including the OpenRestor-rendered degraded inputs needed for reproducible local evaluation where redistribution permits.
 - A hidden organizer-only evaluation split for official leaderboard scoring.
 - A container-based submission workflow.
 - Public, model-agnostic validation and scoring code covering reconstruction, perceptual quality, embedding similarity, distributional quality, and degradation-specific AAE diagnostics, distributed through versioned repository and release artifacts. Any inference pipeline participates through manifests and canonical WAV files.
@@ -28,7 +28,7 @@ OpenRestore is a benchmark, not a single model. The main training source should 
 
 ### Task
 
-OpenRestore should focus on clip-level musical audio restoration across any musical domain:
+OpenRestor should focus on clip-level musical audio restoration across any musical domain:
 
 - Input: one degraded musical audio clip, usually a full mixed signal rather than separated stems.
 - Output: one restored audio clip with the same duration, sample rate, and channel count.
@@ -43,7 +43,7 @@ OpenRestore should focus on clip-level musical audio restoration across any musi
 - Use SonicMaster clean originals only for training; use held-out SonicMaster clean audio for validation and the in-distribution public test; and use SDD and MUSDB18-HQ mixture audio as separately reported public transfer/local-evaluation sets.
 - Keep the official evaluation split hidden and organizer-only, using a separate secret custom dataset curated under the same documented source policy; avoid surprise-domain evaluation.
 - Use container-first submissions: participants submit inference code plus weights, and organizers run restoration on the hidden evaluation split.
-- Make the main leaderboard use only the approved OpenRestore training source: SonicMaster clean originals; keep a separate external-data track for anything else.
+- Make the main leaderboard use only the approved OpenRestor training source: SonicMaster clean originals; keep a separate external-data track for anything else.
 - Treat AudioMD as an optional XML preservation export, not as the native JSON metadata format.
 - Keep required metrics focused on one-to-one reconstruction and perceptual quality, with experimental metrics in optional reports.
 - Keep all degradations open-source, reproducible, and fully specified in metadata.
@@ -51,19 +51,19 @@ OpenRestore should focus on clip-level musical audio restoration across any musi
 
 ## Dataset Strategy
 
-OpenRestore should prioritize high-quality music datasets over broad pools of uneven audio. The benchmark item is always a paired example: a clean 30-second music clip and one or more degraded 30-second versions generated from it. Sound-effect datasets should not define the benchmark source distribution.
+OpenRestor should prioritize high-quality music datasets over broad pools of uneven audio. The benchmark item is always a paired example: a clean 30-second music clip and one or more degraded 30-second versions generated from it. Sound-effect datasets should not define the benchmark source distribution.
 
-Dataset reality check: most music audio systems are trained on private scraped, licensed, or internal music collections that are not reproducible as public benchmark sources. Stable Audio is one of the few visible cases that trains and evaluates against a small set of higher-quality curated datasets. OpenRestore should use SonicMaster clean originals as the only default training source because it provides the most useful public scale for v1. The important difference is that OpenRestore creates paired clean/degraded examples from the selected source audio, so the benchmark can evaluate restoration directly instead of relying on naturally degraded recordings with unknown clean references.
+Dataset reality check: most music audio systems are trained on private scraped, licensed, or internal music collections that are not reproducible as public benchmark sources. Stable Audio is one of the few visible cases that trains and evaluates against a small set of higher-quality curated datasets. OpenRestor should use SonicMaster clean originals as the only default training source because it provides the most useful public scale for v1. The important difference is that OpenRestor creates paired clean/degraded examples from the selected source audio, so the benchmark can evaluate restoration directly instead of relying on naturally degraded recordings with unknown clean references.
 
-Stable Audio 3 evaluates instrumental music on the Song Describer Dataset (SDD). OpenRestore should use SDD as a public transfer/local-evaluation source because it provides curated music recordings with human-written captions and 120-second source tracks from which deterministic 30-second windows can be derived. MUSDB18-HQ mixture audio should also be used as a separate public transfer/local-evaluation source for real mixed-music robustness checks.
+Stable Audio 3 evaluates instrumental music on the Song Describer Dataset (SDD). OpenRestor should use SDD as a public transfer/local-evaluation source because it provides curated music recordings with human-written captions and 120-second source tracks from which deterministic 30-second windows can be derived. MUSDB18-HQ mixture audio should also be used as a separate public transfer/local-evaluation source for real mixed-music robustness checks.
 
 ### Benchmark Datasets
 
 | Role | Decision | Rationale |
 | --- | --- | --- |
-| Training pool | Use only the clean original audio from SonicMaster Dataset as the default approved training source, if it passes license and quality checks. Do not use SonicMaster's degraded pairs as benchmark or leaderboard data. | SonicMaster clean originals provide the main public training scale for v1, while OpenRestore generates its own real-world degradations on top. Excluding SonicMaster's degraded pairs prevents the benchmark from inheriting their degradation design. |
+| Training pool | Use only the clean original audio from SonicMaster Dataset as the default approved training source, if it passes license and quality checks. Do not use SonicMaster's degraded pairs as benchmark or leaderboard data. | SonicMaster clean originals provide the main public training scale for v1, while OpenRestor generates its own real-world degradations on top. Excluding SonicMaster's degraded pairs prevents the benchmark from inheriting their degradation design. |
 | Validation split | Use SonicMaster's supplied validation split. | This imposed upstream split is the model-selection set; do not resample or merge it with transfer datasets. |
-| Public in-distribution test | Use SonicMaster's supplied test split. | This is the primary public main-track test. It is the given SonicMaster test set, not an OpenRestore source-separated re-split. |
+| Public in-distribution test | Use SonicMaster's supplied test split. | This is the primary public main-track test. It is the given SonicMaster test set, not an OpenRestor source-separated re-split. |
 | Public transfer/local evaluation | Use SDD and MUSDB18-HQ mixture audio in separate `transfer` manifests. Do not use either for main-track training. | These robustness diagnostics test different curated and mixed-music source distributions. Report them by dataset; do not merge them into the primary main-track result. |
 | Hidden evaluation split | Use a separate secret custom dataset that is not publicly released. | A private organizer-only evaluation set prevents leakage of official leaderboard audio while the public SonicMaster train, validation, and in-distribution test splits plus separate transfer/local-evaluation sets remain reproducible from documented sources. |
 
@@ -73,7 +73,7 @@ Stable Audio 3 evaluates instrumental music on the Song Describer Dataset (SDD).
 | --- | --- | --- |
 | Organic degradation material | Use sound datasets only as source material for degradation layers, not as clean benchmark audio. | BBC Sound Effects, Freesound, FSD50K, and MUSAN can provide ambience, noise, interference, or environmental beds for organic degradation chains that are mixed into clean music clips. |
 
-The OpenRestore main-track training source is SonicMaster clean originals only. Use the frozen original SonicMaster source assignment (23,500 train, 500 validation, 1,000 test); never resample these memberships. Generate clean 30-second music clips and degraded 30-second versions within each supplied split. SDD and MUSDB18-HQ mixture audio instead use separate public `transfer` manifests for local robustness evaluation; they are not model-selection validation data. Official leaderboard scoring uses a separate secret custom evaluation dataset that is not publicly released. SonicMaster's degraded pairs are not reused as benchmark or leaderboard data, and MUSDB18-HQ stems are not used as benchmark items in the main track. Degradation-source datasets are used only to synthesize degraded audio and are not part of the clean benchmark distribution. Any other training source belongs in the separate external-data track unless we explicitly revise the benchmark contract.
+The OpenRestor main-track training source is SonicMaster clean originals only. Use the frozen original SonicMaster source assignment (23,500 train, 500 validation, 1,000 test); never resample these memberships. Generate clean 30-second music clips and degraded 30-second versions within each supplied split. SDD and MUSDB18-HQ mixture audio instead use separate public `transfer` manifests for local robustness evaluation; they are not model-selection validation data. Official leaderboard scoring uses a separate secret custom evaluation dataset that is not publicly released. SonicMaster's degraded pairs are not reused as benchmark or leaderboard data, and MUSDB18-HQ stems are not used as benchmark items in the main track. Degradation-source datasets are used only to synthesize degraded audio and are not part of the clean benchmark distribution. Any other training source belongs in the separate external-data track unless we explicitly revise the benchmark contract.
 
 ### Source Policy
 
@@ -95,16 +95,16 @@ The OpenRestore main-track training source is SonicMaster clean originals only. 
 
 ### License And Quality Audit
 
-Every candidate source should pass a documented audit before it enters either the public benchmark source pool, the approved training pool, or the degradation-material pool. The audit should produce a versioned decision record with dataset name, version, access URL, review date, reviewer, intended role in OpenRestore, and final status: `accepted`, `accepted with filtering`, `internal-only`, or `rejected`.
+Every candidate source should pass a documented audit before it enters either the public benchmark source pool, the approved training pool, or the degradation-material pool. The audit should produce a versioned decision record with dataset name, version, access URL, review date, reviewer, intended role in OpenRestor, and final status: `accepted`, `accepted with filtering`, `internal-only`, or `rejected`.
 
 #### License Audit
 
 - Record the exact governing terms: dataset card, repository license, source-site terms, per-track terms, and any separate attribution requirements.
-- Verify whether OpenRestore may download, transform, store, redistribute, and publicly mirror the audio, metadata, and derived degraded versions.
+- Verify whether OpenRestor may download, transform, store, redistribute, and publicly mirror the audio, metadata, and derived degraded versions.
 - Distinguish clearly between rights for internal organizer use, public benchmark release, and participant redistribution. A dataset may be acceptable for internal hidden evaluation yet not for public hosting.
 - Check whether commercial use, model training, sublicensing, or public competition use is restricted.
 - Check whether attribution must be preserved per item, per collection, or in a dataset-level notice.
-- Reject sources with ambiguous provenance, contradictory license signals, or terms that cannot support the dataset's intended OpenRestore role.
+- Reject sources with ambiguous provenance, contradictory license signals, or terms that cannot support the dataset's intended OpenRestor role.
 - If only part of a dataset is usable, mark it `accepted with filtering` and define the exact inclusion rule in code and metadata.
 
 #### Quality Audit
@@ -115,7 +115,7 @@ Every candidate source should pass a documented audit before it enters either th
 - For mixed-music sources, verify task fit: the audio should behave like a real full mix. For MUSDB18-HQ, only the `mixture` track can be used, and only for public transfer/local evaluation unless the benchmark contract is revised; stems are excluded from the main track.
 - For SonicMaster, verify that only the clean original audio is ingested into the approved training, validation, and public test splits; its degraded pairs must remain excluded from benchmark and leaderboard data.
 - Run a small structured listening review on sampled items from each candidate dataset and document common failure modes and estimated reject rates.
-- Run lightweight automated checks where possible: duration bounds, silence ratio, clipped-sample ratio, loudness distribution, channel consistency, checksum validity, and duplicate or near-duplicate detection against existing OpenRestore sources.
+- Run lightweight automated checks where possible: duration bounds, silence ratio, clipped-sample ratio, loudness distribution, channel consistency, checksum validity, and duplicate or near-duplicate detection against existing OpenRestor sources.
 - If a dataset passes only after filtering, freeze the filtering rules in code so future releases reproduce the same inclusion logic.
 
 #### Audit Outcome Rules
@@ -123,7 +123,7 @@ Every candidate source should pass a documented audit before it enters either th
 - `accepted`: the dataset can be used for its declared role without additional content filtering beyond routine preprocessing.
 - `accepted with filtering`: the dataset is usable only after explicit item-level or subset-level exclusions that are recorded in code and manifests.
 - `internal-only`: the dataset may be used for organizer-side hidden evaluation or internal experiments, but not redistributed in the public benchmark release.
-- `rejected`: the dataset is excluded because its license, provenance, audio quality, or task fit is incompatible with OpenRestore.
+- `rejected`: the dataset is excluded because its license, provenance, audio quality, or task fit is incompatible with OpenRestor.
 
 ## Data Model
 
@@ -136,11 +136,11 @@ Recommended storage:
 - Public mirror: dataset card, metadata, public train/validation/in-distribution-test/transfer-evaluation assets, and an export format that supports reproducible local development.
 - Archival release: manifests, metadata, checksums, degradation configs, evaluation scripts, and redistributable audio covered by the selected release terms.
 
-Do not call the project sidecar "AudioMD JSON". [AudioMD](https://www.loc.gov/standards/amdvmd/) is a Library of Congress XML technical metadata schema. OpenRestore should define its own JSON item metadata and optionally provide an AudioMD-compatible XML export for preservation partners.
+Do not call the project sidecar "AudioMD JSON". [AudioMD](https://www.loc.gov/standards/amdvmd/) is a Library of Congress XML technical metadata schema. OpenRestor should define its own JSON item metadata and optionally provide an AudioMD-compatible XML export for preservation partners.
 
 ### Recommended JSONL Row
 
-OpenRestore should keep the row close to the current restoration pipeline format. Every row represents one degraded 30-second example derived from one clean 30-second music segment. This makes training, evaluation, prompt conditioning, and degradation-specific reporting straightforward.
+OpenRestor should keep the row close to the current restoration pipeline format. Every row represents one degraded 30-second example derived from one clean 30-second music segment. This makes training, evaluation, prompt conditioning, and degradation-specific reporting straightforward.
 
 ```json
 {
@@ -222,7 +222,7 @@ For public releases, avoid machine-specific absolute paths such as `/work/vita/.
 
 ### Degradation Taxonomy
 
-OpenRestore v0.1 is effect-first: every single-degradation recipe names the audible degradation directly. The high-level group is retained only for organization, filtering, and reporting. Each effect samples deterministic random parameters from the ARIEL implementation; `ariel_random` is not a three-level preset.
+OpenRestor v0.1 is effect-first: every single-degradation recipe names the audible degradation directly. The high-level group is retained only for organization, filtering, and reporting. Each effect samples deterministic random parameters from the ARIEL implementation; `ariel_random` is not a three-level preset.
 
 #### Canonical v0.1 Degradation Set
 
@@ -273,9 +273,9 @@ Do not use mild, medium, and strong as separate recipe IDs. Intensity remains ra
 
 ### Leaderboard Policy
 
-OpenRestore should be container-first and organizer-evaluated. Participants should not submit restored audio for the official leaderboard. They submit a runnable OCI/Docker container; the organizers run it on the hidden evaluation split, generate the restored audio, compute the metrics, and publish the result.
+OpenRestor should be container-first and organizer-evaluated. Participants should not submit restored audio for the official leaderboard. They submit a runnable OCI/Docker container; the organizers run it on the hidden evaluation split, generate the restored audio, compute the metrics, and publish the result.
 
-The main leaderboard should use only the approved OpenRestore training source: SonicMaster clean originals. Models must not train on validation, test, or evaluation audio, including SDD or MUSDB18-HQ transfer-evaluation audio. Submissions trained with any other datasets should be allowed only in a clearly separated `external-data` track.
+The main leaderboard should use only the approved OpenRestor training source: SonicMaster clean originals. Models must not train on validation, test, or evaluation audio, including SDD or MUSDB18-HQ transfer-evaluation audio. Submissions trained with any other datasets should be allowed only in a clearly separated `external-data` track.
 
 The hidden evaluation split should prevent training on the exact benchmark clips, but it should not be a surprise-domain test. Prefer a secret custom dataset made of high-quality open-licensed or project-recorded music that follows the same documented curation rules as the public benchmark. Secret clips are fair; secret domains are likely to create an unfair distribution shift.
 
@@ -286,7 +286,7 @@ Public train/validation/in-distribution-test/transfer-evaluation scores can be s
 1. Download the public versioned dataset release and metadata.
 2. Train a model using the approved main-track training source: SonicMaster clean originals only. Declare any other training data, including SDD or MUSDB18-HQ, for the separate external-data track.
 3. Tune and debug on `validation`, then optionally run a final public diagnostic check on `test`.
-4. Run the OpenRestore CLI locally on public validation examples to produce a development `scores.json`.
+4. Run the OpenRestor CLI locally on public validation examples to produce a development `scores.json`.
 5. Submit an OCI/Docker container containing the inference code and either bundled weights or a declared weight-download mechanism that works when the organizers run the container.
 
 ### Organizer Evaluation
@@ -300,7 +300,7 @@ Public train/validation/in-distribution-test/transfer-evaluation scores can be s
 
 ## Metrics
 
-OpenRestore should report metrics in separate families rather than collapse everything into one opaque score. The official leaderboard can still define a primary aggregate, but every submission should expose the underlying metric table by degradation family, severity, source subset, and clip duration.
+OpenRestor should report metrics in separate families rather than collapse everything into one opaque score. The official leaderboard can still define a primary aggregate, but every submission should expose the underlying metric table by degradation family, severity, source subset, and clip duration.
 
 ### Required Metrics
 
@@ -322,7 +322,7 @@ FAD variants should be explicit:
 
 ### Degradation-Specific Diagnostics And AAE
 
-AAE means `Average Absolute Error`, following the SonicMaster paper. The idea is to measure, for a degradation family, how far the restored audio remains from the clean reference in a targeted diagnostic space. Because OpenRestore generates degradations with known families and parameters, AAE can be reported only where the diagnostic descriptor is meaningful and validated.
+AAE means `Average Absolute Error`, following the SonicMaster paper. The idea is to measure, for a degradation family, how far the restored audio remains from the clean reference in a targeted diagnostic space. Because OpenRestor generates degradations with known families and parameters, AAE can be reported only where the diagnostic descriptor is meaningful and validated.
 
 For a degradation family `d`, define a descriptor `D_d(audio)` that returns a measurable artifact-related vector or scalar. Then report:
 
@@ -347,7 +347,7 @@ Initial AAE descriptors:
 | Stereo / spatial | Inter-channel correlation, mid/side energy ratio, channel balance, phase coherence | Distance between restored and clean stereo descriptors. |
 | Codec / transmission | Band energy discontinuities, pre-echo proxy, modulation artifacts, codec-classifier confidence if validated | Residual codec-artifact descriptor error. Treat as experimental until the estimator is robust. |
 
-SonicMaster reports degradation-specific behavior with AAE for its degradation groups instead of relying only on a single global score. OpenRestore should follow that principle, but keep the implementation transparent: each AAE descriptor must be open-source, versioned, tested on controlled degradations, and reported separately from perceptual metrics.
+SonicMaster reports degradation-specific behavior with AAE for its degradation groups instead of relying only on a single global score. OpenRestor should follow that principle, but keep the implementation transparent: each AAE descriptor must be open-source, versioned, tested on controlled degradations, and reported separately from perceptual metrics.
 
 ### Optional Metrics
 
@@ -357,17 +357,17 @@ SonicMaster reports degradation-specific behavior with AAE for its degradation g
 
 ## Baselines
 
-Baselines are reference restoration systems that the OpenRestore team runs and publishes. They are not the final goal of the project. They make the leaderboard understandable by showing what happens when we do nothing, what simple audio processing can already fix, and what a small learned model can achieve.
+Baselines are reference restoration systems that the OpenRestor team runs and publishes. They are not the final goal of the project. They make the leaderboard understandable by showing what happens when we do nothing, what simple audio processing can already fix, and what a small learned model can achieve.
 
-OpenRestore should publish each baseline as runnable code or a runnable container, with its restored outputs and scores. This lets participants check that their local evaluation setup matches the official one.
+OpenRestor should publish each baseline as runnable code or a runnable container, with its restored outputs and scores. This lets participants check that their local evaluation setup matches the official one.
 
 | Baseline | What It Does | Why We Need It |
 | --- | --- | --- |
 | No-restoration baseline | Copies the degraded input directly to the output. No model, no processing. | This is the minimum reference point. A useful restoration model should improve over the degraded input, not make it worse. |
 | Simple DSP baseline | Applies a few transparent signal-processing methods, for example denoising, declipping, basic EQ correction, simple dereverberation, or bandwidth repair when the degradation family is known. | This shows what can be fixed without machine learning. If a neural model cannot beat simple DSP on a degradation, that is important to know. |
-| Small learned baseline | Trains a compact open model only on the public OpenRestore training split. | This gives a realistic first neural reference without relying on massive external datasets. It helps participants understand the expected difficulty of the benchmark. |
+| Small learned baseline | Trains a compact open model only on the public OpenRestor training split. | This gives a realistic first neural reference without relying on massive external datasets. It helps participants understand the expected difficulty of the benchmark. |
 
-Later, OpenRestore can add stronger reference models aligned with current generative-audio research: audio-to-audio diffusion and Schrodinger-bridge restorers such as A2SB, latent diffusion or diffusion-transformer audio models, flow-matching or rectified-flow audio models, foundation audio models with inpainting or audio-to-audio conditioning, and specialist generative restorers for declipping, dereverberation, bandwidth extension, and codec artifact reduction. These should be added only when their licenses, training data, task assumptions, and inference requirements are clear.
+Later, OpenRestor can add stronger reference models aligned with current generative-audio research: audio-to-audio diffusion and Schrodinger-bridge restorers such as A2SB, latent diffusion or diffusion-transformer audio models, flow-matching or rectified-flow audio models, foundation audio models with inpainting or audio-to-audio conditioning, and specialist generative restorers for declipping, dereverberation, bandwidth extension, and codec artifact reduction. These should be added only when their licenses, training data, task assumptions, and inference requirements are clear.
 
 Publish baseline scores for public train/validation/in-distribution-test/transfer-evaluation diagnostics and for the hidden evaluation split. In the leaderboard, these baselines should appear as fixed reference rows, not as competing teams.
 
@@ -375,7 +375,7 @@ Publish baseline scores for public train/validation/in-distribution-test/transfe
 
 A submission manifest is the instruction sheet for a submitted model container. It tells the organizers what the model is, who submitted it, how to run it, where the weights are, and what data was used for training.
 
-This matters because OpenRestore should not ask participants to restore the hidden evaluation audio themselves. Participants submit a runnable OCI/Docker container. The organizers run that container on the hidden evaluation split, generate the restored audio, compute the metrics, and publish the score.
+This matters because OpenRestor should not ask participants to restore the hidden evaluation audio themselves. Participants submit a runnable OCI/Docker container. The organizers run that container on the hidden evaluation split, generate the restored audio, compute the metrics, and publish the score.
 
 The manifest should be a small YAML or JSON file submitted with the container:
 
@@ -395,7 +395,7 @@ weights:
   uri: https://example.org/model-weights.ckpt
   sha256: ...
 training_data:
-  - OpenRestore train <release>
+  - OpenRestor train <release>
   - external data, declared with licenses if entering the external-data track
 inference_command: >
   python -m openrestor_infer --input /input --metadata /input/index.jsonl --output /output
@@ -578,7 +578,7 @@ weights/
 
 ## Release And Sustainability Plan
 
-OpenRestore should use a lightweight release process that is easy to maintain. The goal is not to build a complex archival infrastructure; the goal is to make each public release reproducible, citable, and easy to download.
+OpenRestor should use a lightweight release process that is easy to maintain. The goal is not to build a complex archival infrastructure; the goal is to make each public release reproducible, citable, and easy to download.
 
 Core release layers:
 
@@ -645,7 +645,7 @@ Keep optional infrastructure optional. RenkuLab, DaSCH, or other preservation pl
 
 - Add the no-restoration baseline and publish its scores.
 - Add the simple DSP baseline and publish its scores by degradation family.
-- Train or adapt a small learned baseline using only the public OpenRestore training split.
+- Train or adapt a small learned baseline using only the public OpenRestor training split.
 - Package baselines as runnable code or containers so users can reproduce the scores.
 - Use baseline results to sanity-check metrics, degradation recipes, and leaderboard aggregation.
 
@@ -686,21 +686,21 @@ Keep optional infrastructure optional. RenkuLab, DaSCH, or other preservation pl
 
 ## Positioning And Related Work
 
-OpenRestore should learn from related benchmarks without duplicating them.
+OpenRestor should learn from related benchmarks without duplicating them.
 
-| Project | What It Contributes | Implication For OpenRestore |
+| Project | What It Contributes | Implication For OpenRestor |
 | --- | --- | --- |
-| [Music Source Restoration / RawStems](https://arxiv.org/abs/2505.21827) | Defines music source restoration as recovery of unprocessed sources from degraded or professionally processed mixtures; introduces RawStems annotations. | Use its degradation families, instrument grouping, and evaluation ideas as references, while keeping OpenRestore focused on one input signal and one restored output. |
-| [MSRBench](https://arxiv.org/abs/2510.10995) and [MSR Challenge](https://msrchallenge.com/) | Provides a benchmark for music source restoration with raw-processed pairs and real-world degradations; challenge reports use metrics such as Multi-Mel-SNR, Zimtohrli, and FAD-CLAP. | Treat as the closest music-restoration benchmark. OpenRestore should be simpler: single musical clip in, restored musical clip out. |
-| [SonicMaster](https://arxiv.org/abs/2508.03448) and [SonicMaster Dataset](https://huggingface.co/datasets/amaai-lab/SonicMasterDataset) | Trains an all-in-one music restoration and mastering model using paired degraded/high-quality music generated with degradation groups such as equalization, dynamics, reverb, amplitude, and stereo. | Use its taxonomy, prompt-conditioned restoration framing, and AAE-style degradation diagnostics as starting points, while keeping OpenRestore recipes transparent and reproducible. |
+| [Music Source Restoration / RawStems](https://arxiv.org/abs/2505.21827) | Defines music source restoration as recovery of unprocessed sources from degraded or professionally processed mixtures; introduces RawStems annotations. | Use its degradation families, instrument grouping, and evaluation ideas as references, while keeping OpenRestor focused on one input signal and one restored output. |
+| [MSRBench](https://arxiv.org/abs/2510.10995) and [MSR Challenge](https://msrchallenge.com/) | Provides a benchmark for music source restoration with raw-processed pairs and real-world degradations; challenge reports use metrics such as Multi-Mel-SNR, Zimtohrli, and FAD-CLAP. | Treat as the closest music-restoration benchmark. OpenRestor should be simpler: single musical clip in, restored musical clip out. |
+| [SonicMaster](https://arxiv.org/abs/2508.03448) and [SonicMaster Dataset](https://huggingface.co/datasets/amaai-lab/SonicMasterDataset) | Trains an all-in-one music restoration and mastering model using paired degraded/high-quality music generated with degradation groups such as equalization, dynamics, reverb, amplitude, and stereo. | Use its taxonomy, prompt-conditioned restoration framing, and AAE-style degradation diagnostics as starting points, while keeping OpenRestor recipes transparent and reproducible. |
 | [Audio Degradation Toolbox](https://qmro.qmul.ac.uk/xmlui/handle/123456789/6061) | Provides an early open toolbox for controlled music degradations, including chained degradations intended to mimic real-world conditions. | Directly supports deterministic modules plus organic multi-step chains. Reimplement or modernize concepts in Python rather than depending on the original Matlab stack. |
 | [ODAQ: Open Dataset of Audio Quality](https://arxiv.org/abs/2401.00197) and [expanded ODAQ](https://arxiv.org/abs/2504.00742) | Provides open audio stimuli with expert and later expanded listener quality ratings across controlled processing classes. | Useful for validating perceptual metrics and for designing listening-test protocols; not a restoration benchmark by itself. |
 | [A2SB](https://arxiv.org/abs/2501.11311) | A high-resolution music restoration model for 44.1 kHz bandwidth extension and audio inpainting. | Important baseline family for bandwidth loss, missing segments, and long-audio restoration behavior. |
 | [Apollo](https://arxiv.org/abs/2409.08514) and [Stochastic Restoration GAN](https://arxiv.org/abs/2207.01667) | Focus on restoring heavily compressed musical audio and codec artifacts. | Useful references for the codec-loss track, especially where reconstruction and perceptual quality may disagree. |
-| [AudioSR](https://arxiv.org/abs/2309.07314), [FlashSR](https://arxiv.org/abs/2501.10807), and [UniverSR](https://arxiv.org/abs/2510.00771) | Versatile audio super-resolution systems that target music, speech, and sound effects across low sample rates. | Useful baseline candidates for bandwidth-extension degradations, though OpenRestore should report music-specific results separately. |
-| [Smule Renaissance Small / Extreme Degradation Bench](https://arxiv.org/abs/2510.21659) | Introduces an efficient vocal restoration model and a benchmark of singing and speech recordings captured under severe multi-degradation conditions. | Relevant for organic degradation design and singing/vocal subsets, while OpenRestore remains broader than vocals. |
+| [AudioSR](https://arxiv.org/abs/2309.07314), [FlashSR](https://arxiv.org/abs/2501.10807), and [UniverSR](https://arxiv.org/abs/2510.00771) | Versatile audio super-resolution systems that target music, speech, and sound effects across low sample rates. | Useful baseline candidates for bandwidth-extension degradations, though OpenRestor should report music-specific results separately. |
+| [Smule Renaissance Small / Extreme Degradation Bench](https://arxiv.org/abs/2510.21659) | Introduces an efficient vocal restoration model and a benchmark of singing and speech recordings captured under severe multi-degradation conditions. | Relevant for organic degradation design and singing/vocal subsets, while OpenRestor remains broader than vocals. |
 | [Microsoft DNS Challenge](https://github.com/microsoft/DNS-Challenge) | Mature challenge infrastructure for speech enhancement, with datasets, baselines, and subjective evaluation protocols. | Borrow challenge mechanics, submission discipline, and subjective-test thinking. Speech restoration can be a later track. |
-| [Clarity Challenge](https://claritychallenge.org/) | Hearing-aid enhancement challenges with structured train/dev/eval splits and perceptual/intelligibility metrics. | Borrow split discipline and clear task definitions, especially if OpenRestore adds speech or hearing-aid tracks. |
+| [Clarity Challenge](https://claritychallenge.org/) | Hearing-aid enhancement challenges with structured train/dev/eval splits and perceptual/intelligibility metrics. | Borrow split discipline and clear task definitions, especially if OpenRestor adds speech or hearing-aid tracks. |
 | [Stable Audio 3](https://arxiv.org/abs/2605.17991), [ACE-Step](https://arxiv.org/abs/2506.00045), [ACE-Step 1.5](https://arxiv.org/abs/2602.00744) | Modern open or partially open music/audio generation and editing systems. | Useful for source selection, evaluation precedent, and future baselines, but not part of the core restoration benchmark. |
 
 ## References

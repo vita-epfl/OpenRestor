@@ -306,7 +306,7 @@ def _report(config: dict[str, Any], rows: list[dict[str, Any]], output_dir: Path
 
 def _write_markdown(report: dict[str, Any], path: Path) -> None:
     lines = [
-        "# OpenRestore Metric Report",
+        "# OpenRestor Metric Report",
         "",
         "This report is diagnostic only. It defines no leaderboard aggregate or rank.",
         "",

@@ -1,4 +1,4 @@
-# OpenRestore
+# OpenRestor
 
 OpenRestor is an EPFL benchmark for music restoration with three tracks: Synthetic Simple, Synthetic Blind and Live Real. Each track has a planned organizer-only hidden evaluation dataset. Dataset construction, hosted submissions and publication remain subject to implementation, quality review and source rights.
 
@@ -6,7 +6,7 @@ The current clean-corpus objective is 200 hours, prioritizing FMA after quality 
 
 Install the local package with `python -m pip install -e .`. Commands print progress by default; add `--quiet` for automated runs.
 
-Start with the [OpenRestore Guide](docs/openrestore_guide.md) for the public artifacts, dataset roles, local validation workflow, degradation pipeline, and submission contract. No new release is implied by the configurations. Use the public scorer to compare compatible outputs.
+Start with the [OpenRestor Guide](docs/openrestore_guide.md) for the public artifacts, dataset roles, local validation workflow, degradation pipeline, and submission contract. No new release is implied by the configurations. Use the public scorer to compare compatible outputs.
 
 ## Repository Context
 

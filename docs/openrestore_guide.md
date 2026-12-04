@@ -1,12 +1,12 @@
-# OpenRestore Guide
+# OpenRestor Guide
 
 ## Planned benchmark design
 
 The current proposal uses three tracks and three matching organizer-only hidden sets, with informed and blind submission modes for Synthetic Simple. See [the six-dataset plan](six_dataset_evaluation_plan.md) and [the proposed submission contract](dataset_submission_contract_v2.md). Hosting and release depend on implementation, rights and approvals. The historical implementation described below does not by itself establish these capabilities.
 
-## What OpenRestore Is
+## What OpenRestor Is
 
-OpenRestore is a reproducible benchmark for restoring degraded 30-second music clips. A system receives one degraded 44.1 kHz stereo WAV and produces one restored WAV with the same item ID, channel layout, sample rate, and duration. Synthetic tracks pair generated degradations with clean references; Live Real generally has no matched clean reference.
+OpenRestor is a reproducible benchmark for restoring degraded 30-second music clips. A system receives one degraded 44.1 kHz stereo WAV and produces one restored WAV with the same item ID, channel layout, sample rate, and duration. Synthetic tracks pair generated degradations with clean references; Live Real generally has no matched clean reference.
 
 The benchmark reports separate diagnostic metrics. It does not currently define a combined score or leaderboard rank.
 
@@ -15,16 +15,16 @@ The benchmark reports separate diagnostic metrics. It does not currently define 
 | Artifact | Availability | Purpose |
 | --- | --- | --- |
 | Repository code, configurations, schemas, documentation, and tests | Public | Build datasets, render degradations, and inspect the benchmark implementation. |
-| Validation and evaluation package (`openrestor-score`), metric configurations, schemas, templates, and command documentation | Public and downloadable from the Git repository and versioned release archive | Validate restored WAVs and generate the same local CPU and optional GPU diagnostic reports used by OpenRestore. The interface is model-agnostic, so it can be called from any training or inference pipeline. |
+| Validation and evaluation package (`openrestor-score`), metric configurations, schemas, templates, and command documentation | Public and downloadable from the Git repository and versioned release archive | Validate restored WAVs and generate the same local CPU and optional GPU diagnostic reports used by OpenRestor. The interface is model-agnostic, so it can be called from any training or inference pipeline. |
 | Optional perceptual-model cache: CLAP, FADTK LAION Music/FMA-Pop reference, and Audiobox Aesthetics | Downloaded by `openrestor-score setup-perceptual` into a user- or IT-selected cache directory | The setup script downloads the approved checkpoint assets through the model backends, then records package versions, FMA-Pop reference provenance, and a cache hash in `perceptual_cache_manifest.json`. The GPU scorer refuses an absent or modified cache. |
-| Public release manifests, checksums, clean clips/shards, and paired OpenRestore-rendered degraded clips/shards | Downloadable with a benchmark release | Train on approved clean data and run consistent validation/public-test inference on the exact released degraded inputs. Each degraded manifest row joins one input to its clean reference and full degradation metadata. |
+| Public release manifests, checksums, clean clips/shards, and paired OpenRestor-rendered degraded clips/shards | Downloadable with a benchmark release | Train on approved clean data and run consistent validation/public-test inference on the exact released degraded inputs. Each degraded manifest row joins one input to its clean reference and full degradation metadata. |
 | FMA clean candidates | Existing research corpus; release subject to review | Current clean-pool source; the 200-hour target is not yet validated or approved for release. |
 | SonicMaster clean originals | Obtain under the upstream release terms | Historical baseline; frozen original splits are preserved. |
 | SDD and MUSDB18-HQ source audio | Obtain under their respective terms | Separately reported public transfer/local-evaluation sets. They are not main-track training or in-distribution public-test data. |
 | Degradation assets | Versioned separately, outside Git | The real-reverb class requires appropriately licensed RIRs; validate provenance for the selected bundle. See [degradation_assets.md](degradation_assets.md). |
 | Hidden evaluation audio, clean references, and hidden manifests | Organizer-only | Official evaluation. These files are never distributed to participants. |
 
-FMA-Pop is not an OpenRestore music dataset. FADTK uses its built-in FMA-Pop reference statistics only for an optional perceptual diagnostic.
+FMA-Pop is not an OpenRestor music dataset. FADTK uses its built-in FMA-Pop reference statistics only for an optional perceptual diagnostic.
 
 ## Dataset Roles
 
@@ -43,11 +43,11 @@ The current goal is a 200-hour FMA clean pool, subject to quality, provenance an
 4. Write a restored WAV for every input item and one `restoration_outputs.jsonl` row for every item.
 5. Run local validation and scoring before a submission. CPU scoring works with the base installation; learned perceptual scoring is an optional GPU pack.
 
-Users do not need to render their own degradations to train or evaluate from an official release: released validation, public-test, and transfer-evaluation packages contain the corresponding OpenRestore-rendered degraded WAVs, their clean references where the split is public, manifests, and checksums. The renderer is provided so research and organizers can reproduce, inspect, extend, and build approved dataset releases.
+Users do not need to render their own degradations to train or evaluate from an official release: released validation, public-test, and transfer-evaluation packages contain the corresponding OpenRestor-rendered degraded WAVs, their clean references where the split is public, manifests, and checksums. The renderer is provided so research and organizers can reproduce, inspect, extend, and build approved dataset releases.
 
 ## Public Evaluation Code
 
-OpenRestore publishes the validation and evaluation scripts as the downloadable `openrestor-score` package, including metric configurations, schemas, templates, and documentation. Users should run the supplied scorer rather than reimplement the metrics, so reports remain comparable across models. The interface is deliberately pipeline-agnostic: it does not import a model, training framework, checkpoint format, or inference library. Any system can participate by reading a degraded manifest, writing canonical restored WAVs, and emitting `restoration_outputs.jsonl`.
+OpenRestor publishes the validation and evaluation scripts as the downloadable `openrestor-score` package, including metric configurations, schemas, templates, and documentation. Users should run the supplied scorer rather than reimplement the metrics, so reports remain comparable across models. The interface is deliberately pipeline-agnostic: it does not import a model, training framework, checkpoint format, or inference library. Any system can participate by reading a degraded manifest, writing canonical restored WAVs, and emitting `restoration_outputs.jsonl`.
 
 The CPU scorer is part of the base package and runs locally wherever the clean references are available. The GPU perceptual pack is optional: install it, then run `openrestor-score setup-perceptual` once to download and verify the approved CLAP, FADTK, and Audiobox model cache. Both commands produce versioned, machine-readable reports as well as Markdown summaries, making them suitable for local experiments, training-validation hooks, and later organizer-side execution.
 
