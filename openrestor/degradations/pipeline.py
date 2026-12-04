@@ -50,6 +50,30 @@ CANONICAL_DEGRADATION_IDS = (
     "pitch_speed_instability",
 )
 
+# The v0.1 registry above is frozen for reproducibility. New benchmark work
+# uses this separate versioned registry; historical recipe IDs remain valid.
+ACTIVE_DEGRADATION_IDS = (
+    "spectral_eq",
+    "smartphone_capture",
+    "lowpass",
+    "highpass",
+    "compression",
+    "saturation_overdrive",
+    "reverb_small",
+    "reverb_big",
+    "reverb_mix",
+    "reverb_real",
+    "distant_mic_capture",
+    "noise",
+    "hum",
+    "clicks_crackle",
+    "dropouts_glitches",
+    "codec",
+    "stereo_collapse",
+    "channel_damage",
+    "pitch_speed_instability",
+)
+
 LEGACY_DEGRADATION_ALIASES = {
     "comp": "compression",
     "punch": "compression",
@@ -125,9 +149,13 @@ def validate_config(config: dict[str, Any]) -> None:
                 raise ValueError(f"Recipe {recipe_id} uses unknown primitive: {primitive}")
     if config.get("canonical_registry"):
         configured = tuple(recipe["id"] for recipe in recipes)
-        if configured != CANONICAL_DEGRADATION_IDS:
+        expected = (
+            ACTIVE_DEGRADATION_IDS if config.get("version") == "v0.3" else CANONICAL_DEGRADATION_IDS
+        )
+        if configured != expected:
             raise ValueError(
-                "Canonical degradation config must contain exactly the ordered 24 benchmark IDs"
+                f"Canonical degradation config must contain exactly the ordered {len(expected)} "
+                "benchmark IDs for its version"
             )
 
 
@@ -262,7 +290,7 @@ def _compact_params(params: dict[str, Any]) -> dict[str, Any]:
     for key, value in params.items():
         if key == "child_operations":
             compact[key] = [child.get("primitive") for child in value]
-        elif isinstance(value, (str, int, float, bool)) or value is None:
+        elif isinstance(value, str | int | float | bool) or value is None:
             compact[key] = value
     return compact
 
