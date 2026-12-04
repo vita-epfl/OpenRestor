@@ -300,7 +300,7 @@ def _summaries(rows: list[dict[str, Any]], backend: PerceptualBackend) -> dict[s
         "overall": summary(rows),
         **{
             f"by_{field}": grouped(field)
-            for field in ("category", "effect", "severity", "split", "dataset")
+            for field in ("category", "effect", "degradation_class", "severity", "split", "dataset")
         },
     }
 
@@ -447,6 +447,7 @@ def perceptual_score(
                     "split": source.get("split"),
                     "dataset": source.get("dataset"),
                     "severity": source.get("severity"),
+                    "degradation_class": source.get("degradation_recipe_id"),
                     "effect": effect_name(source),
                     "category": category_for_row(source),
                     "metrics": {"clap_cosine": clap_metric, "audiobox": aes_metrics},

@@ -6,7 +6,7 @@ The current proposal uses three tracks and three matching organizer-only hidden 
 
 ## What OpenRestore Is
 
-OpenRestore is a reproducible benchmark for restoring degraded 30-second music clips. A system receives one degraded 44.1 kHz stereo WAV and produces one restored WAV with the same item ID, channel layout, sample rate, and duration. OpenRestore generates known degradations from clean music, so every scored item has a paired clean reference.
+OpenRestore is a reproducible benchmark for restoring degraded 30-second music clips. A system receives one degraded 44.1 kHz stereo WAV and produces one restored WAV with the same item ID, channel layout, sample rate, and duration. Synthetic tracks pair generated degradations with clean references; Live Real generally has no matched clean reference.
 
 The benchmark reports separate diagnostic metrics. It does not currently define a combined score or leaderboard rank.
 
@@ -18,23 +18,22 @@ The benchmark reports separate diagnostic metrics. It does not currently define 
 | Validation and evaluation package (`openrestor-score`), metric configurations, schemas, templates, and command documentation | Public and downloadable from the Git repository and versioned release archive | Validate restored WAVs and generate the same local CPU and optional GPU diagnostic reports used by OpenRestore. The interface is model-agnostic, so it can be called from any training or inference pipeline. |
 | Optional perceptual-model cache: CLAP, FADTK LAION Music/FMA-Pop reference, and Audiobox Aesthetics | Downloaded by `openrestor-score setup-perceptual` into a user- or IT-selected cache directory | The setup script downloads the approved checkpoint assets through the model backends, then records package versions, FMA-Pop reference provenance, and a cache hash in `perceptual_cache_manifest.json`. The GPU scorer refuses an absent or modified cache. |
 | Public release manifests, checksums, clean clips/shards, and paired OpenRestore-rendered degraded clips/shards | Downloadable with a benchmark release | Train on approved clean data and run consistent validation/public-test inference on the exact released degraded inputs. Each degraded manifest row joins one input to its clean reference and full degradation metadata. |
-| SonicMaster clean originals | Obtain under the upstream release terms | Default main-track training source; held-out items also support validation and public test. |
+| FMA clean candidates | Existing research corpus; release subject to review | Current clean-pool source; the 200-hour target is not yet validated or approved for release. |
+| SonicMaster clean originals | Obtain under the upstream release terms | Historical baseline; frozen original splits are preserved. |
 | SDD and MUSDB18-HQ source audio | Obtain under their respective terms | Separately reported public transfer/local-evaluation sets. They are not main-track training or in-distribution public-test data. |
-| Degradation asset bundle: Poliphone microphone IRs and real RIR WAVs | Versioned release artifact, outside Git | Required only to render the corresponding microphone and real-room degradations. See [degradation_assets.md](degradation_assets.md). |
+| Degradation assets | Versioned separately, outside Git | The real-reverb class requires appropriately licensed RIRs; validate provenance for the selected bundle. See [degradation_assets.md](degradation_assets.md). |
 | Hidden evaluation audio, clean references, and hidden manifests | Organizer-only | Official evaluation. These files are never distributed to participants. |
 
 FMA-Pop is not an OpenRestore music dataset. FADTK uses its built-in FMA-Pop reference statistics only for an optional perceptual diagnostic.
 
 ## Dataset Roles
 
-- **Main-track training:** SonicMaster clean originals only.
-- **Validation/model selection:** held-out SonicMaster clean audio only.
-- **Public in-distribution test:** held-out SonicMaster clean audio.
-- **Public transfer/local evaluation:** SDD and MUSDB18-HQ mixture audio, reported separately by dataset.
-- **Hidden official evaluation:** a separate organizer-controlled music dataset.
-- **Organic degradation material:** sound-effect/noise sources may supply degradation layers but never clean benchmark music.
+- **Synthetic Simple:** train, validation and test from clean music with one known degradation class. Participants choose informed or blind access to the class.
+- **Synthetic Blind:** train, validation and test from clean music with unknown combinations of degradations.
+- **Live Real:** testing on genuinely degraded recordings, generally without paired clean references.
+- **Hidden evaluation:** one independent organizer-only hidden set for each track.
 
-SonicMaster's original degraded pairs are not reused. OpenRestore renders its own tracked degradations from the clean source audio.
+The current goal is a 200-hour FMA clean pool, subject to quality, provenance and rights checks. Historical SonicMaster and other source roles remain documented in the phase reports and do not establish approval of a new release.
 
 ## What Users Do
 
@@ -66,7 +65,7 @@ openrestor-score score \
   --degraded-root degraded/audio \
   --clean-root clean/audio \
   --restored-manifest outputs/restoration_outputs.jsonl \
-  --config configs/evaluation/metrics.yaml \
+  --config configs/evaluation/metrics_v0_3.yaml \
   --output-dir outputs/cpu_scores
 ```
 
@@ -76,11 +75,11 @@ The optional GPU command adds CLAP similarity, FADTK against the local clean dis
 
 ## Degradations
 
-The v0.1 registry contains 24 canonical degradation classes. Every render is deterministic from the item, recipe, and seed; the manifest stores the selected effect, sampled parameters, provenance, and output checksum.
+The active v0.3 design contains 19 classes. Every render is deterministic from the item, recipe, and seed; the manifest stores sampled parameters, provenance, and output checksum. The old 24-class v0.1 registry is preserved for historical reproducibility. Dataset generation and publication remain subject to source rights and release approval.
 
 ```bash
-openrestor-degrade validate-config --config configs/degradations/single/v0_1.yaml
-openrestor-degrade list-recipes --config configs/degradations/single/v0_1.yaml
+openrestor-degrade validate-config --config configs/degradations/single/v0_3.yaml
+openrestor-degrade list-recipes --config configs/degradations/single/v0_3.yaml
 ```
 
 Use the renderer when reproducing or preparing an approved degradation release. Do not replace release assets or alter recipe configurations while comparing methods: that changes the benchmark input distribution.
@@ -118,7 +117,7 @@ The organizer evaluation procedure is:
 4. Join valid output with the private clean references outside the submission container, then run the public CPU scorer and the selected organizer perceptual pack.
 5. Retain the image digest, submission manifest, command, resource configuration, logs, checksums, trusted `restoration_metadata.jsonl`, and metric reports. Publish only the approved scores and summaries, never hidden audio or private reference paths.
 
-OpenRestore will provide a submission-container template and an organizer dry-run command before this track opens. The exact schema and execution wrapper are Phase 5 work; the mount and output contract above is the interface they must implement.
+A local submission template and proposed schema exist; hosted upload, isolation, evaluation wrapper and leaderboard integration remain to be implemented and verified.
 
 ## Where To Go Next
 

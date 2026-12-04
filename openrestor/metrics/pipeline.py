@@ -290,6 +290,7 @@ def _report(config: dict[str, Any], rows: list[dict[str, Any]], output_dir: Path
         "overall": _metric_summary(rows),
         "by_category": _group(rows, "category"),
         "by_effect": _group(rows, "effect"),
+        "by_degradation_class": _group(rows, "degradation_recipe_id"),
         "by_severity": _group(rows, "severity"),
         "by_split": _group(rows, "split"),
         "by_dataset": _group(rows, "dataset"),
@@ -359,6 +360,17 @@ def _write_markdown(report: dict[str, Any], path: Path) -> None:
     )
     for effect, data in report["by_effect"].items():
         lines.append(f"| {effect} | {data['items']} | {data['metrics']['aae']['reduction']:.3f} |")
+    lines.extend(
+        [
+            "",
+            "## Degradation Class Summary",
+            "",
+            "| Class | Items | AAE reduction |",
+            "| --- | ---: | ---: |",
+        ]
+    )
+    for name, data in report["by_degradation_class"].items():
+        lines.append(f"| {name} | {data['items']} | {data['metrics']['aae']['reduction']:.3f} |")
     lines.extend(
         [
             "",

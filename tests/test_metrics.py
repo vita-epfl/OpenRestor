@@ -115,6 +115,7 @@ class MetricTests(TestCase):
             self.assertEqual(report["items"]["scored"], 2)
             self.assertIn("noise_interference", report["by_category"])
             self.assertIn("eq_coloration", report["by_category"])
+            self.assertEqual(set(report["by_degradation_class"]), {"single_noise", "single_bright"})
             self.assertAlmostEqual(report["overall"]["l1"]["improvement"], 0.0, places=6)
             self.assertTrue((root / "scores/per_item_scores.jsonl").is_file())
             self.assertTrue((root / "scores/report.md").is_file())
@@ -276,6 +277,7 @@ class PerceptualMetricTests(TestCase):
             )
             self.assertEqual(report["items"]["scored"], 2)
             self.assertIn("fadtk_fma_pop", report["overall"])
+            self.assertEqual(set(report["by_degradation_class"]), {"single_noise", "single_codec"})
             metadata = [
                 json.loads(line)
                 for line in (root / "scores/restoration_metadata.jsonl").read_text().splitlines()

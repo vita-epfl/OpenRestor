@@ -1,4 +1,4 @@
-# OpenRestore v0.1 Benchmark Contract
+# OpenRestor Benchmark Contract
 
 ## Task
 
@@ -6,11 +6,11 @@ A system receives one degraded 30-second musical clip and returns one restored c
 
 ## Data
 
-Main-track training uses clean SonicMaster originals only. Main-track validation and in-distribution public testing use SonicMaster's supplied validation and test splits; OpenRestore does not re-split them. SDD and MUSDB18-HQ are separately reported public transfer/local-evaluation sets. Official evaluation uses an organizer-only hidden set.
+The design comprises Synthetic Simple, Synthetic Blind and Live Real, each paired with an organizer-only hidden evaluation set. The clean-corpus goal is 200 hours prioritizing FMA, subject to acoustic, provenance and rights review. Previously frozen SonicMaster splits are preserved. No new data release is implied.
 
 ## Degradations
 
-The v0.1 registry contains exactly 24 deterministic, metadata-tracked degradation classes. The canonical recipe file is configs/degradations/single/v0_1.yaml. Every output stores the recipe, seed, sampled parameters, and checksum.
+The current v0.3 design has 19 deterministic, metadata-tracked classes. The Simple registry is `configs/degradations/single/v0_3.yaml`; the Blind configuration is `configs/degradations/blind_synthetic/v0_3.yaml`. Clipping is sampled within saturation/overdrive; the neural-codec proxy is excluded. The historical 24-class v0.1 configuration remains unchanged. Every output stores the recipe, seed, sampled parameters, and checksum.
 
 ## Reproducibility
 

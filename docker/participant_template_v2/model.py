@@ -7,7 +7,7 @@ tracks, leave the mapping empty and implement the general restoration path.
 from __future__ import annotations
 import numpy as np
 
-# Example: {"lowpass": restore_lowpass, "clipping": restore_clipping}
+# Example: {"lowpass": restore_lowpass, "saturation_overdrive": restore_saturation}
 MODEL_BY_DEGRADATION = {}
 
 

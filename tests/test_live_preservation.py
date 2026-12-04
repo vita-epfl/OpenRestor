@@ -38,6 +38,7 @@ class LivePreservationTests(TestCase):
             (root/'output.jsonl').write_text('')
             result = subprocess.run([sys.executable, '-m', 'openrestor.metrics.cli', 'score-blind-real', '--manifest', str(root/'input.jsonl'), '--degraded-root', str(root), '--restored-manifest', str(root/'output.jsonl'), '--output', str(root/'report.json'), '--quiet'], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
+            self.assertTrue((root/'report.json').exists(), result.stderr)
             report = json.loads((root/'report.json').read_text())
             self.assertFalse(report['complete'])
             self.assertEqual(report['missing_restorations'], ['a'])

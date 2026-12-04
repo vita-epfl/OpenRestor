@@ -1,3 +1,5 @@
+> Historical v0.1 report: its 24-class configuration is retained for reproducibility. The current v0.3 design has 19 classes; see [the benchmark contract](../benchmark_contract.md).
+
 # Phase 2 Report: Degradation Pipeline
 
 ## Purpose
@@ -22,7 +24,7 @@ Phase 2 creates paired training and evaluation data by applying one explicitly s
 
 ## Implemented Single-Effect Set
 
-The active configuration contains exactly 24 canonical classes: spectral_eq, mic, lowpass, highpass, telephone_band, low_sample_rate, compression, clipping, saturation_overdrive, reverb_small, reverb_big, reverb_mix, reverb_real, distant_mic_capture, noise, hum, clicks_crackle, dropouts_glitches, codec, neural_codec, transcode_chain, stereo_collapse, channel_damage, and pitch_speed_instability. Historical SonicMaster names remain callable as compatibility aliases but are not active benchmark IDs.
+The historical v0.1 configuration contains exactly 24 canonical classes: spectral_eq, mic, lowpass, highpass, telephone_band, low_sample_rate, compression, clipping, saturation_overdrive, reverb_small, reverb_big, reverb_mix, reverb_real, distant_mic_capture, noise, hum, clicks_crackle, dropouts_glitches, codec, neural_codec, transcode_chain, stereo_collapse, channel_damage, and pitch_speed_instability. Historical SonicMaster names remain callable as compatibility aliases but are not active benchmark IDs.
 
 distant_mic_capture is the far-from-source recording simulation: a deterministic local room model, direct-to-reverberant balance, bandwidth reduction, and microphone self-noise. It runs without external RIR assets. The `reverb_real` and `mic` ARIEL-compatible effects can use optional external assets when configured, but the baseline renderer and tests do not require them.
 
