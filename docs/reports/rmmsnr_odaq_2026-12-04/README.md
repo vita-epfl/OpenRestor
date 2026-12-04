@@ -8,8 +8,8 @@ The research run used Python 3.10, numpy 1.23.5, scipy 1.13.1, torch/torchaudio 
 
 ```bash
 python work/prepare_odaq.py
-python work/test_optimized.py
-python -m unittest discover -s work -p test_statistics.py
+python work/verify_cached_rmmsnr.py
+python work/check_statistics.py
 python work/launch_metrics.py dev --workers 6
 python work/freeze_selection.py
 python work/launch_metrics.py evaluation --workers 6
