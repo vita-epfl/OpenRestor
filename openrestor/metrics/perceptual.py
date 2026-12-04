@@ -73,7 +73,7 @@ def _require_gpu(device: str) -> Any:
         import torch
     except ImportError as error:
         raise RuntimeError(
-            "Install OpenRestore perceptual dependencies: pip install '.[perceptual]'"
+            "Install OpenRestor perceptual dependencies: pip install '.[perceptual]'"
         ) from error
     if not device.startswith("cuda") or not torch.cuda.is_available():
         raise RuntimeError("Perceptual scoring is GPU-only and requires an available CUDA device")
@@ -111,7 +111,7 @@ class LearnedBackends:
             from laion_clap import CLAP_Module
         except ImportError as error:
             raise RuntimeError(
-                "Install OpenRestore perceptual dependencies: pip install '.[perceptual]'"
+                "Install OpenRestor perceptual dependencies: pip install '.[perceptual]'"
             ) from error
         self._calc_embd_statistics = calc_embd_statistics
         self._calc_frechet_distance = calc_frechet_distance
@@ -308,7 +308,7 @@ def _summaries(rows: list[dict[str, Any]], backend: PerceptualBackend) -> dict[s
 def _write_markdown(report: dict[str, Any], path: Path) -> None:
     overall = report["overall"]
     lines = [
-        "# OpenRestore Perceptual Metric Report",
+        "# OpenRestor Perceptual Metric Report",
         "",
         "This report is diagnostic only. It defines no leaderboard aggregate or rank.",
         "",

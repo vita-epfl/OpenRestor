@@ -11,14 +11,14 @@ Phase 2 creates paired training and evaluation data by applying one explicitly s
 | Path | Responsibility |
 | --- | --- |
 | openrestor/degradations/core.py | Audio I/O, canonicalization, seeded sampling, peak safety, checksums, and FFmpeg codec round trips. |
-| openrestor/degradations/ariel_effects.py | OpenRestore-local adaptation of the legacy SonicMaster/ARIEL effect implementations. |
+| openrestor/degradations/ariel_effects.py | OpenRestor-local adaptation of the legacy SonicMaster/ARIEL effect implementations. |
 | openrestor/degradations/effects.py | Effect registry, legacy primitive handlers, ARIEL-effect dispatch, and distant-microphone capture. |
 | openrestor/degradations/pipeline.py | Recipe loading, per-item deterministic seeds, operation execution, WAV rendering, manifest rows, checksums, HDF5 shards, and release index writing. |
 | openrestor/degradations/cli.py | `openrestor-degrade` rendering plus private-release planning, partition, merge, and validation commands. |
 | openrestor/degradations/release.py | Frozen-input verification, clean-release validation, deterministic 40-source plans, retry-safe partition receipts, merge, and release validation. |
 | configs/degradations/single/v0_1.yaml | Active, effect-first v0.1 single-effect recipes. |
 | configs/releases/private_v0_1.yaml | Immutable private v0.1 contract for 25,849 clean clips and 620,376 degraded examples. |
-| configs/degradations/review_boundaries/v0_2.yaml | Fixed mild/strong listening endpoints for the OpenRestore additions. |
+| configs/degradations/review_boundaries/v0_2.yaml | Fixed mild/strong listening endpoints for the OpenRestor additions. |
 | tests/test_degradations.py | Determinism, canonical-audio, parameter-sampling, runner, and CLI tests. |
 | OpenRestore.md | Effect-level registry, including origin, group, rationale, and status. |
 
@@ -61,7 +61,7 @@ The editable install exposes openrestor-degrade; python -m openrestor.degradatio
 
 Automated tests confirm canonical output properties, finite samples, determinism for a fixed seed, changed sampled values for a changed seed, recipe rendering, output-manifest creation, checksums, HDF5 shard/index layout, CLI execution, all active-effect dispatch paths, and actionable failure messages for missing assets, FFmpeg, and invalid room bounds. `python -m unittest tests.test_degradations` passes all eight tests.
 
-A local medium listening preview exists under build/degradation_preview/degraded_all_effects_medium_v4. Boundary review uses review_boundaries/v0_2.yaml: fixed minimum and maximum endpoints for each OpenRestore addition. The 75-output medium preview has also been packaged as `build/degradation_preview/release_candidate_v0_1`: eight HDF5 shards and an index whose paths are portable within that directory. All of these remain review artifacts, not benchmark releases.
+A local medium listening preview exists under build/degradation_preview/degraded_all_effects_medium_v4. Boundary review uses review_boundaries/v0_2.yaml: fixed minimum and maximum endpoints for each OpenRestor addition. The 75-output medium preview has also been packaged as `build/degradation_preview/release_candidate_v0_1`: eight HDF5 shards and an index whose paths are portable within that directory. All of these remain review artifacts, not benchmark releases.
 
 ## Remaining Phase 2 Work
 

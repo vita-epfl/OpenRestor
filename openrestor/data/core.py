@@ -1,4 +1,4 @@
-"""Core, dependency-light utilities for the OpenRestore dataset pipeline."""
+"""Core, dependency-light utilities for the OpenRestor dataset pipeline."""
 
 from __future__ import annotations
 

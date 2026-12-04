@@ -1,6 +1,6 @@
 # Usage
 
-OpenRestore ships four command-line entry points, each generated from an
+OpenRestor ships four command-line entry points, each generated from an
 `argparse` parser in the corresponding subpackage\'s `cli` module. The
 subcommands and flags below are read directly from those sources.
 
@@ -120,7 +120,7 @@ subcommand:
 
 ## `openrestor-validate`
 
-Validate OpenRestore JSON and JSONL artifacts. Takes a positional `kind`
+Validate OpenRestor JSON and JSONL artifacts. Takes a positional `kind`
 (one of `index`, `degradation_tracking`, `submission_manifest`,
 `restoration_outputs`, `restoration_metadata`, `scores`,
 `leaderboard_entry`) and `--input` (required), then reports the number

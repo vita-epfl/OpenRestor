@@ -1,4 +1,4 @@
-"""JSON Schema validation helpers for versioned OpenRestore artifacts."""
+"""JSON Schema validation helpers for versioned OpenRestor artifacts."""
 
 from __future__ import annotations
 

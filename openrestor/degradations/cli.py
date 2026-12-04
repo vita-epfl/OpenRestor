@@ -1,4 +1,4 @@
-"""Command-line interface for OpenRestore degradation rendering."""
+"""Command-line interface for OpenRestor degradation rendering."""
 
 from __future__ import annotations
 

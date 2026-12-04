@@ -1,4 +1,4 @@
-"""Primitive OpenRestore v0.1 degradation effects."""
+"""Primitive OpenRestor v0.1 degradation effects."""
 
 from __future__ import annotations
 

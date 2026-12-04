@@ -86,7 +86,7 @@ def ingest(
 def split_sonicmaster(
     rows: Iterable[dict[str, Any]], seed: int, train_fraction: float, validation_fraction: float
 ) -> list[dict[str, Any]]:
-    """Assign a reproducible OpenRestore-native hash split."""
+    """Assign a reproducible OpenRestor-native hash split."""
     if (
         not 0 < train_fraction < 1
         or not 0 <= validation_fraction < 1
@@ -160,14 +160,14 @@ def split_sonicmaster_from_manifest(
         suffix = "..." if len(missing) > 10 else ""
         raise ValueError(
             f"Frozen SonicMaster split sources are absent from the "
-            f"OpenRestore input ({len(missing)}): {preview}{suffix}"
+            f"OpenRestor input ({len(missing)}): {preview}{suffix}"
         )
     unexpected = sorted(found - set(membership))
     if unexpected:
         preview = ", ".join(unexpected[:10])
         suffix = "..." if len(unexpected) > 10 else ""
         raise ValueError(
-            f"OpenRestore input contains sources outside the frozen "
+            f"OpenRestor input contains sources outside the frozen "
             f"SonicMaster split ({len(unexpected)}): {preview}{suffix}"
         )
     return [{**row, "split": membership[row["source_id"]]} for row in row_list]
@@ -185,7 +185,7 @@ def split_sonicmaster_from_ariel(
         preview = ", ".join(missing[:10])
         suffix = "..." if len(missing) > 10 else ""
         raise ValueError(
-            f"ARIEL split sources are absent from the OpenRestore "
+            f"ARIEL split sources are absent from the OpenRestor "
             f"input ({len(missing)}): {preview}{suffix}"
         )
     return assigned

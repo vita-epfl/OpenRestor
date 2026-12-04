@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openrestor"
 version = "0.1.0"
-description = "Reproducible dataset preparation for the OpenRestore benchmark"
+description = "Reproducible dataset preparation for the OpenRestor benchmark"
 requires-python = ">=3.11"
 dependencies = ["PyYAML>=6.0", "numpy>=1.24", "scipy>=1.10", "soundfile>=0.12", "librosa>=0.10", "pyloudnorm>=0.1", "pyroomacoustics>=0.7,<0.10", "jsonschema>=4.0", "matplotlib>=3.7", "h5py>=3.10"]
 

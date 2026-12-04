@@ -1,4 +1,4 @@
-"""Command-line interface for local OpenRestore scoring."""
+"""Command-line interface for local OpenRestor scoring."""
 
 from __future__ import annotations
 

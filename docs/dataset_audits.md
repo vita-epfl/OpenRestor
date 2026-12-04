@@ -7,7 +7,7 @@ confirmed by the project owner.
 Use `docs/templates/dataset_decision_record.md` for full per-source decisions and
 `docs/templates/listening_review.md` for structured listening notes.
 
-| Dataset | Access | OpenRestore role | License / redistribution | Quality and selection decision |
+| Dataset | Access | OpenRestor role | License / redistribution | Quality and selection decision |
 | --- | --- | --- | --- | --- |
 | SonicMaster clean originals | [Hugging Face release](https://huggingface.co/datasets/amaai-lab/SonicMasterDataset); local `SonicMasterDataset/clean` mirror | Main-track training; held-out validation and public test | Verify the upstream release terms before redistributing derived clips | Accept only `.flac` files below `clean/`. Existing HDF5 shards, degraded examples, prompts, and split labels are excluded. Use the frozen original SonicMaster train/validation/test manifest as the authoritative source-level split; do not reassign or merge its source sets. Initial listening review found medium source quality with audible compression; acceptable for restoration use, but not as a high-quality generation reference. |
 | Song Describer Dataset (SDD) | [Hugging Face release](https://huggingface.co/datasets/amaai-lab/SongDescriber); local `SDD/audio` mirror | Public transfer/local evaluation only | Verify the upstream release terms before redistributing derived clips | Decode source MP3s to canonical WAV clips. Do not use in main-track training or public test. Initial listening review found very high source quality, suitable as a generation-grade quality reference. |

@@ -1,4 +1,4 @@
-"""Command-line interface for the OpenRestore Phase 1 data pipeline."""
+"""Command-line interface for the OpenRestor Phase 1 data pipeline."""
 
 from __future__ import annotations
 
