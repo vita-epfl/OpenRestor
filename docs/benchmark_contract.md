@@ -6,7 +6,7 @@ A system receives one degraded 30-second musical clip and returns one restored c
 
 ## Data
 
-The design comprises Synthetic Simple, Synthetic Blind and Live Real, each paired with an organizer-only hidden evaluation set. The clean-corpus goal is 200 hours prioritizing FMA, subject to acoustic, provenance and rights review. Previously frozen SonicMaster splits are preserved. No new data release is implied.
+The working design has three datasets and four tracks. The two Synthetic Simple tracks share the same data. Use the [local evaluation protocol](local_evaluation_protocol.md) for current releases, split roles, download instructions and evaluation rules.
 
 ## Degradations
 
@@ -20,6 +20,6 @@ A release is identified by its code commit, versioned configs, clean and degrade
 
 Research/audio owns the benchmark behavior and approval. IT owns secure, reproducible execution, storage, logging, monitoring, and public/private access control. The operational details are in docs/it_handoff.md.
 
-## Proposed next benchmark design
+## Participant results
 
-The planned three tracks and their three hidden evaluation sets are described in [the six-dataset plan](six_dataset_evaluation_plan.md). Synthetic Simple participants can choose informed or blind access as proposed in [the submission contract](dataset_submission_contract_v2.md). These proposals do not change frozen datasets or imply a deployed service.
+Participants use the Evaluation split to compute metrics locally and the Test split to produce audio for listening. The [local evaluation protocol](local_evaluation_protocol.md) describes the planned result and publication workflow.

@@ -1,8 +1,8 @@
 # OpenRestor
 
-OpenRestor is an EPFL benchmark for music restoration with three tracks: Synthetic Simple, Synthetic Blind and Live Real. Each track has a planned organizer-only hidden evaluation dataset. Dataset construction, hosted submissions and publication remain subject to implementation, quality review and source rights.
+OpenRestor is an EPFL music restoration benchmark with four tracks: Synthetic Simple Informed, Synthetic Simple Blind, Synthetic Multiple Blind, and Live Real. Participants run their models and evaluate results on their own machines.
 
-The current clean-corpus objective is 200 hours, prioritizing FMA after quality screening. This is an objective, not a claim that 200 hours have been validated or approved for redistribution. Earlier SonicMaster datasets and their frozen split are preserved for historical and comparative use.
+[Download the working datasets](https://datasets.epfl.ch/openrestor/index.html) and read the [local evaluation protocol](docs/local_evaluation_protocol.md) for split roles, listening, and publication. The two Simple tracks share the same audio. The FMA-based synthetic datasets share a working pool of 24,171 source excerpts (201.425 hours).
 
 Install the local package with `python -m pip install -e .`. Commands print progress by default; add `--quiet` for automated runs.
 
@@ -41,7 +41,7 @@ openrestor-data stats --manifest build/index.jsonl --output build/statistics.jso
 
 ## Degradation Pipeline
 
-The current v0.3 design has **19 degradation classes**. Synthetic Simple applies one class; Synthetic Blind combines compatible classes. The 24-class v0.1 registry remains available only for historical reproducibility.
+The current v0.3 design has **19 degradation classes**. Synthetic Simple applies one class; Synthetic Multiple Blind combines compatible classes. The 24-class v0.1 registry remains available only for historical reproducibility.
 
 The 19 classes are `spectral_eq`, `smartphone_capture`, `lowpass`, `highpass`, `compression`, `saturation_overdrive`, `reverb_small`, `reverb_big`, `reverb_mix`, `reverb_real`, `distant_mic_capture`, `noise`, `hum`, `clicks_crackle`, `dropouts_glitches`, `codec`, `stereo_collapse`, `channel_damage`, and `pitch_speed_instability`. Clipping is a saturation variant, not a separate class; the neural-codec proxy is excluded.
 

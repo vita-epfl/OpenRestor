@@ -1,5 +1,7 @@
 # Dataset-specific submission contract — proposed v2
 
+> Historical proposal. See the [local evaluation protocol](local_evaluation_protocol.md) for the current workflow.
+
 This is a proposed interface, not a deployed website, hosted evaluation runner, or approved leaderboard. Local helpers and a template are available, but do not implement the hosted service. Historical v0.1 manifests and releases remain unchanged. Three organizer-only hidden sets (datasets 4–6) correspond respectively to the three participant-facing tracks; see [the six-dataset evaluation plan](six_dataset_evaluation_plan.md). Their hosted execution and leaderboard policy remain to be implemented.
 
 A participant may choose any subset of the three datasets. Each dataset has a separate submission manifest, container/image, and model version; participants may submit to one, two or all three. An image can contain a single general model or a bundle of models with a routing program. No model weights or submission code are published by this contract.
