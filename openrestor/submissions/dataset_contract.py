@@ -103,7 +103,9 @@ def build_inference_manifest(
     if not isinstance(secret, bytes) or len(secret) < 32:
         raise ValueError("secret must be at least 32 random bytes")
     allowed = set(available_classes)
-    public, private, seen = [], [], set()
+    public: list[dict[str, Any]] = []
+    private: list[dict[str, str]] = []
+    seen: set[str] = set()
     for row in rows:
         original_id = row.get("id")
         source_path = row.get("degraded_path")
@@ -115,9 +117,10 @@ def build_inference_manifest(
         identifier = hmac.new(
             secret, (dataset + "\0" + original_id).encode(), hashlib.sha256
         ).hexdigest()
-        item = {
+        inference_path = identifier + ".wav"
+        item: dict[str, Any] = {
             "id": identifier,
-            "degraded_path": identifier + ".wav",
+            "degraded_path": inference_path,
             "sample_rate": row.get("sample_rate"),
             "channels": row.get("channels"),
             "duration_seconds": row.get("duration_seconds"),
@@ -143,7 +146,7 @@ def build_inference_manifest(
                 "public_id": identifier,
                 "original_id": original_id,
                 "source_path": source_path,
-                "inference_path": item["degraded_path"],
+                "inference_path": inference_path,
             }
         )
     if not public:

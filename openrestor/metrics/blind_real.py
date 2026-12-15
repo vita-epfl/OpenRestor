@@ -20,7 +20,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 import numpy as np
 import soundfile as sf
@@ -102,6 +102,12 @@ def score_clip(degraded: np.ndarray, restored: np.ndarray, sample_rate: int) -> 
     return row
 
 
+class _IdentifierSummary(TypedDict):
+    identifier: str
+    clips: int
+    metrics: dict[str, float]
+
+
 def aggregate(
     clip_rows: Iterable[dict[str, Any]], identifier_field: str = "internet_archive_identifier"
 ) -> dict[str, Any]:
@@ -127,7 +133,7 @@ def aggregate(
     for row in rows:
         grouped[str(row.get(identifier_field))].append(row)
 
-    per_identifier = []
+    per_identifier: list[_IdentifierSummary] = []
     for identifier in sorted(grouped):
         clips = grouped[identifier]
         means = {}
