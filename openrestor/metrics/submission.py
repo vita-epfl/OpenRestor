@@ -242,14 +242,20 @@ def link_errors(path: Path, report: dict, allow_legacy: bool = False) -> list[st
             receipt = json.loads(bundle.read(receipts[0]))
         except (ValueError, RuntimeError) as error:
             return [f"Invalid Test ZIP manifest: {error}"]
-    if not isinstance(receipt, dict) or receipt.get("schema_version") != 1 or receipt.get("split") != "test":
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("schema_version") != 1
+        or receipt.get("split") != "test"
+    ):
         return ["The Test ZIP manifest must declare schema_version=1 and split=test"]
     errors = []
     for key in RUN_FIELDS:
         if key not in report or key not in receipt:
             errors.append(f"Missing {key} in Test ZIP manifest or Evaluation JSON")
         elif receipt[key] != report[key]:
-            errors.append(f"Test ZIP and Evaluation JSON differ on {key}: {receipt[key]} vs {report[key]}")
+            errors.append(
+                f"Test ZIP and Evaluation JSON differ on {key}: {receipt[key]} vs {report[key]}"
+            )
     run_id = report.get("run_id")
     if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
         errors.append("Invalid submission run ID")
@@ -279,7 +285,11 @@ def validate_submission(args: argparse.Namespace) -> None:
         data = json.loads((args.submission / METRICS_FILE).read_text(encoding="utf-8"))
         metrics = metrics_errors(data, evaluation_ids, metadata)
         if isinstance(data, dict):
-            metrics.extend(link_errors(args.submission / AUDIO_FILE, data, getattr(args, "allow_legacy", False)))
+            metrics.extend(
+                link_errors(
+                    args.submission / AUDIO_FILE, data, getattr(args, "allow_legacy", False)
+                )
+            )
     except (BadZipFile, OSError, ValueError) as error:
         metrics = [str(error)]
     print(
@@ -307,7 +317,10 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
         score.add_argument(f"--{name}", type=Path, required=True)
     validate.add_argument("--test-manifest", type=Path, required=True)
     validate.add_argument("--submission", type=Path, required=True)
-    validate.add_argument("--allow-legacy", action="store_true",
-                          help="Allow a historical ZIP and JSON without any run-link metadata")
+    validate.add_argument(
+        "--allow-legacy",
+        action="store_true",
+        help="Allow a historical ZIP and JSON without any run-link metadata",
+    )
     score.set_defaults(submission_command=score_submission)
     validate.set_defaults(submission_command=validate_submission)
