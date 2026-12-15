@@ -522,13 +522,6 @@ def dynamics(
     return limit_audio(result), {**params, "variant": variant}
 
 
-def _moving_rms(audio: np.ndarray, frame: int) -> np.ndarray:
-    mono = np.mean(audio, axis=1)
-    kernel = np.ones(frame, dtype=np.float32) / frame
-    power = np.convolve(mono * mono, kernel, mode="same")
-    return np.sqrt(power + 1e-12)
-
-
 def reverb_room(
     audio: np.ndarray,
     sample_rate: int,

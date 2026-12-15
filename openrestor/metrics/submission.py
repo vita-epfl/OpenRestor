@@ -11,6 +11,7 @@ import sys
 from collections import Counter
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from typing import TypeGuard
 from zipfile import BadZipFile, ZipFile
 
 import numpy as np
@@ -133,7 +134,7 @@ def score_submission(args: argparse.Namespace) -> None:
     )
 
 
-def valid_metrics(metrics: object) -> bool:
+def valid_metrics(metrics: object) -> TypeGuard[dict[str, dict[str, float]]]:
     try:
         return (
             isinstance(metrics, dict)
