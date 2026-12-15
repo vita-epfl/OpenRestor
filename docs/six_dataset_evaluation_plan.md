@@ -1,5 +1,7 @@
 # Six-dataset benchmark and live-real evaluation plan — 2026-12-03
 
+> Historical proposal. See the [local evaluation protocol](local_evaluation_protocol.md) for the current workflow.
+
 ## Dataset structure
 
 Three participant-facing tracks each have a separate organizer-controlled hidden evaluation dataset. Numbers are conceptual dataset IDs, not new submission API values. All six are planned; availability, approvals, technical implementation, and release status must be tracked separately.
