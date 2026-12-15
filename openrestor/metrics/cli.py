@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .perceptual import perceptual_score, setup_perceptual
 from .pipeline import no_restoration, score, validate_restored_manifest
+from .submission import add_commands
 
 
 def _path(value: str) -> Path:
@@ -17,6 +18,7 @@ def _path(value: str) -> Path:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="openrestor-score")
     commands = parser.add_subparsers(dest="command", required=True)
+    add_commands(commands)
     validate = commands.add_parser("validate-restored")
     validate.add_argument("--degraded-manifest", type=_path, required=True)
     validate.add_argument("--restored-manifest", type=_path, required=True)
@@ -71,7 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    if args.command == "validate-restored":
+    if hasattr(args, "submission_command"):
+        try:
+            args.submission_command(args)
+        except (OSError, ValueError) as error:
+            raise SystemExit(str(error)) from error
+    elif args.command == "validate-restored":
         rows, failures = validate_restored_manifest(
             args.degraded_manifest, args.restored_manifest, args.restored_root
         )

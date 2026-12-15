@@ -31,3 +31,42 @@ The [Live Real page](https://vita-epfl.github.io/openrestor-site-mockup/#dataset
 3. In the planned service, add the locally computed metrics report and restored Test audio to a private versioned model card. A participant chooses whether to publish it. Publishing requires a public code link. Weights and a paper link are optional. Participants may use the [model template](https://github.com/vita-epfl/OpenRestor-audio-restoration-template) or their own local environment.
 
 The listening interface presents one degraded example and two anonymous restorations of that same excerpt. Listeners can prefer A, prefer B, or choose a tie. Listening and participant-reported metrics are displayed separately. File and format checks help establish coverage, while metric provenance is reported separately. The web mockup demonstrates this workflow with sample audio and simulated votes.
+
+## Synthetic submission files
+
+For the December 14 synthetic release, a paired submission consists of
+`restored_test.zip` and `evaluation_metrics.json`. The ZIP contains 100
+top-level `<Test ID>.wav` files using 30-second, 44.1 kHz stereo PCM 24-bit WAV.
+For Synthetic Simple, the submission covers one declared degradation class.
+The JSON records schema and scorer versions, release, track, class, metric
+pack and the 2,389 Evaluation IDs with the degraded and restored SI-SDR
+(dB) and log-mel values and their arithmetic means. These metrics are
+self-reported and use the fixed `synthetic_si_sdr_log_mel_v1` settings.
+
+The model template prepares both files in one command. For your own
+inference pipeline, use the scorer directly.
+
+```bash
+openrestor-score score-submission --track multiple-blind \
+  --evaluation-manifest evaluation/scoring_inputs.jsonl \
+  --degraded-root evaluation/degraded --clean-root evaluation/clean \
+  --restored-manifest evaluation/restoration_outputs.jsonl --output upload
+
+openrestor-score validate-submission --track multiple-blind \
+  --test-manifest test/inference_inputs.jsonl \
+  --evaluation-manifest evaluation/scoring_inputs.jsonl --submission upload
+```
+
+Pass `--degradation-class CLASS` to both commands for `simple-informed`
+or `simple-blind`. Use the released Test and Evaluation manifest IDs.
+Evaluation scoring rows use the paired scorer fields (`id`,
+`degraded_path`, `clean_path`, `sample_rate`, `channels` and
+`duration_seconds`), plus `"split": "evaluation"`. The restored output
+manifest uses `id` and `restored_audio_path`. The ZIP is built by naming each
+listening WAV with its Test ID.
+
+The validator compares exact ID coverage against the supplied manifests.
+For service-side checks, supply the organizer's canonical manifests for the
+selected release, track and class. Live Real has a separate provisional
+unpaired protocol. The existing diagnostic scoring commands are also
+available.
