@@ -28,7 +28,7 @@ The [Live Real page](https://vita-epfl.github.io/openrestor-site-mockup/#dataset
 
 1. Run inference on Evaluation and use the [scoring guide](phase_3_scoring.md) for compatible paired metrics. Record the dataset, split, configuration, and scorer versions. Live Real needs a separate, validated unpaired protocol.
 2. Restore the Test inputs and keep one output per manifest ID, with the same sample rate, duration and channel count. Validate coverage and audio format before uploading.
-3. In the planned service, add the locally computed metrics report and restored Test audio to a private versioned model card. A participant chooses whether to publish it. Publishing requires a public code link. Weights and a paper link are optional. Participants may use the [model template](https://github.com/vita-epfl/OpenRestor-audio-restoration-template) or their own local environment.
+3. Upload the linked metrics report and restored Test ZIP to a private versioned model card. The uploader reads the track and class from the two files. A participant chooses whether to publish the card. Publishing requires a public code link. Weights and a paper link are optional. Participants may use the [model template](https://github.com/vita-epfl/OpenRestor-audio-restoration-template) or their own local environment.
 
 The listening interface presents one degraded example and two anonymous restorations of that same excerpt. Listeners can prefer A, prefer B, or choose a tie. Listening and participant-reported metrics are displayed separately. File and format checks help establish coverage, while metric provenance is reported separately. The web mockup demonstrates this workflow with sample audio and simulated votes.
 
@@ -43,15 +43,35 @@ pack and the 2,389 Evaluation IDs with the degraded and restored SI-SDR
 (dB) and log-mel values and their arithmetic means. These metrics are
 self-reported and use the fixed `synthetic_si_sdr_log_mel_v1` settings.
 
-The model template prepares both files in one command. For your own
-inference pipeline, use the scorer directly.
+The model template prepares both linked files in one command using the same
+`benchmark.toml` profile for Train, Validation, Test and Evaluation. For your
+own inference pipeline, use the scorer directly and link the outputs before
+validation.
 
 ```bash
 openrestor-score score-submission --track multiple-blind \
   --evaluation-manifest evaluation/scoring_inputs.jsonl \
   --degraded-root evaluation/degraded --clean-root evaluation/clean \
   --restored-manifest evaluation/restoration_outputs.jsonl --output upload
+```
 
+When building the ZIP, add a top-level `submission_manifest.json` containing
+`schema_version: 1`, `split: "test"` and the five shared fields below. Put the
+same five fields in the Evaluation report, keeping its own schema and split.
+
+| Shared field | Value |
+| --- | --- |
+| `run_id` | New lowercase UUID hex, without hyphens, for each export |
+| `track` | Canonical scorer track such as `simple-blind` |
+| `degradation_class` | Class slug for Simple, JSON `null` for Multiple Blind |
+| `data_release` | Release identifier from the scorer report |
+| `model_sha256` | Lowercase SHA-256 fingerprint of the same model adapter and declared checkpoint |
+
+Once the ZIP is finalized, set `test_zip_sha256` in the Evaluation JSON to the
+lowercase SHA-256 of the ZIP bytes. The shared metadata and the checksum check
+that the files belong together. The track is a participant declaration.
+
+```bash
 openrestor-score validate-submission --track multiple-blind \
   --test-manifest test/inference_inputs.jsonl \
   --evaluation-manifest evaluation/scoring_inputs.jsonl --submission upload
@@ -69,4 +89,5 @@ The validator compares exact ID coverage against the supplied manifests.
 For service-side checks, supply the organizer's canonical manifests for the
 selected release, track and class. Live Real has a separate provisional
 unpaired protocol. The existing diagnostic scoring commands are also
-available.
+available. For local inspection of historical pairs without run-link metadata
+in either file, use `validate-submission --allow-legacy`.
