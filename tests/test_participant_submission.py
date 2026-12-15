@@ -1,6 +1,7 @@
 """Exercise the paired scorer export and upload validation on a small release fixture."""
 
 import io
+import hashlib
 import json
 from argparse import Namespace
 from pathlib import Path
@@ -51,12 +52,32 @@ def test_export_and_preflight(tmp_path: Path, capsys):
         clean_root=tmp_path,
         output=tmp_path,
         submission=tmp_path,
+        allow_legacy=False,
     )
     with patch.dict(submission.COUNTS, {"test": 1, "evaluation": 1}):
         submission.score_submission(args)
-        with ZipFile(tmp_path / submission.AUDIO_FILE, "w") as bundle:
+        archive = tmp_path / submission.AUDIO_FILE
+        report_file = tmp_path / submission.METRICS_FILE
+        report = json.loads(report_file.read_text())
+        run = {
+            "run_id": "a" * 32, "model_sha256": "b" * 64, "track": args.track,
+            "degradation_class": None, "data_release": submission.RELEASE,
+        }
+        with ZipFile(archive, "w") as bundle:
             bundle.write(wav, f"{TEST_ID}.wav")
+            bundle.writestr(submission.TEST_RECEIPT, json.dumps({**run, "schema_version": 1, "split": "test"}))
+        report.update(run, test_zip_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+        report_file.write_text(json.dumps(report))
         submission.validate_submission(args)
+        assert any("differ on track" in message for message in submission.link_errors(
+            archive, {**report, "track": "simple-informed"}
+        ))
+        assert any("differ on run_id" in message for message in submission.link_errors(
+            archive, {**report, "run_id": "c" * 32}
+        ))
+        assert submission.link_errors(archive, {**report, "test_zip_sha256": "0" * 64}) == [
+            "The Test ZIP SHA-256 differs from the Evaluation JSON"
+        ]
 
     assert json.loads(capsys.readouterr().out)["accepted"]
     data = json.loads((tmp_path / submission.METRICS_FILE).read_text())
@@ -82,6 +103,9 @@ def test_zip_rejects_wrong_format_and_ids(tmp_path: Path):
     with ZipFile(path, "w") as bundle:
         bundle.writestr(f"{TEST_ID}.wav", invalid.getvalue())
         bundle.writestr("unknown.wav", b"unexpected")
+    assert submission.link_errors(path, {}) == ["Expected exactly one small submission_manifest.json in the Test ZIP"]
+    assert submission.link_errors(path, {}, allow_legacy=True) == []
+    assert submission.link_errors(path, {"run_id": "a" * 32}, allow_legacy=True)
     errors = submission.audio_errors(path, {TEST_ID, EVALUATION_ID})
     assert len(errors) == 3
     assert any(error.startswith("Invalid Test WAV") for error in errors)
