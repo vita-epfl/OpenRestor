@@ -91,3 +91,58 @@ selected release, track and class. Live Real has a separate provisional
 unpaired protocol. The existing diagnostic scoring commands are also
 available. For local inspection of historical pairs without run-link metadata
 in either file, use `validate-submission --allow-legacy`.
+
+## One class or all 19 Synthetic Simple classes
+
+The template uses `degradation_class = "noise"` or `degradation_class = "all"`
+in its shared TOML profile. The default submission command runs Test and
+Evaluation and exports a linked pair for every selected class. All-class runs
+also create `submission.zip`. Upload that package directly, or select an
+individual class's pair to add results to the same model version and track.
+
+When re-scoring existing template inference runs, select all classes with the
+same scorer command.
+
+```bash
+openrestor-score score-submission --track simple-blind --degradation-class all \\
+  --runs-root outputs/simple-blind/all/submission \\
+  --degraded-root datasets --clean-root datasets --output rescored-all
+```
+
+Each `--runs-root/CLASS/evaluation/` folder must contain
+`scoring_inputs.jsonl` and `restoration_outputs.jsonl`. New template runs also
+write `scoring_context.json` with the resolved clean and degraded roots.
+When that file is present its track and class must match the selected run.
+Otherwise the supplied `--degraded-root` and `--clean-root` resolve input paths.
+All 19 classes are required for `all`. Test output remains separate from the
+Evaluation metrics.
+
+If all classes have a linked `CLASS/upload/restored_test.zip`, the command
+preserves those Test receipts, links the freshly computed Evaluation reports
+and creates `rescored-all/submission.zip`. Without Test ZIPs it exports the
+19 Evaluation reports. A mixture of present and missing Test exports is rejected.
+
+Already scored class exports can be packaged without recomputing metrics.
+
+```bash
+openrestor-score bundle-submissions --track simple-blind --degradation-class all \\
+  --submissions-root outputs/simple-blind/all/submission --output submission.zip
+```
+
+Use `--degradation-class noise` to package one class. The root can contain
+`CLASS/upload/` folders from the template or `CLASS/` folders holding the two
+export files directly. The packager checks full Evaluation coverage, equal IDs
+across classes, report means, run links and ZIP checksums. Simple Blind requires
+one model fingerprint across classes. Each class has its own run ID.
+
+The outer ZIP contains `submission_bundle.json` and
+`CLASS/{restored_test.zip,evaluation_metrics.json}`. It stores nested ZIPs
+without recompressing and uses ZIP64 for large datasets. The site also accepts
+the two files directly and exported folders. Adding classes preserves other
+classes, while uploading the same class again replaces it.
+
+To validate all exports against their inference manifests, use
+`validate-submission --track simple-blind --degradation-class all --runs-root RUNS
+--submission RUNS`. Individual-class flags keep their existing behavior.
+Multiple Blind uses one export and omits the class selector. Live Real has a
+separate unpaired protocol.

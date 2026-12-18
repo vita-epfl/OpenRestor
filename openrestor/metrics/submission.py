@@ -23,6 +23,27 @@ from .pipeline import _audio, _resolve, validate_restored_manifest
 
 RELEASE = "splits-2026-12-14-v1"
 TRACKS = ("simple-informed", "simple-blind", "multiple-blind")
+SIMPLE_CLASSES = (
+    "spectral_eq",
+    "smartphone_capture",
+    "lowpass",
+    "highpass",
+    "compression",
+    "saturation_overdrive",
+    "reverb_small",
+    "reverb_big",
+    "reverb_mix",
+    "reverb_real",
+    "distant_mic_capture",
+    "noise",
+    "hum",
+    "clicks_crackle",
+    "dropouts_glitches",
+    "codec",
+    "stereo_collapse",
+    "channel_damage",
+    "pitch_speed_instability",
+)
 COUNTS = {"test": 100, "evaluation": 2389}
 ITEM_ID = re.compile(r"item-[0-9a-f]{24}")
 SAMPLE_RATE, CHANNELS, FRAMES = 44100, 2, 1323000
@@ -83,6 +104,15 @@ def metric_means(items: list[dict]) -> dict:
 
 
 def score_submission(args: argparse.Namespace) -> None:
+    if args.degradation_class == "all":
+        from .submission_batch import score_all
+
+        score_all(args)
+        return
+    if args.evaluation_manifest is None or args.restored_manifest is None:
+        raise ValueError(
+            "Single-class scoring requires --evaluation-manifest and --restored-manifest."
+        )
     metadata = context(args.track, args.degradation_class)
     source = read_jsonl(args.evaluation_manifest)
     manifest_ids(source, "evaluation")
@@ -273,6 +303,15 @@ def link_errors(path: Path, report: dict, allow_legacy: bool = False) -> list[st
 
 
 def validate_submission(args: argparse.Namespace) -> None:
+    if args.degradation_class == "all":
+        from .submission_batch import validate_all
+
+        validate_all(args)
+        return
+    if args.test_manifest is None or args.evaluation_manifest is None:
+        raise ValueError(
+            "Single-class validation requires --test-manifest and --evaluation-manifest."
+        )
     metadata = context(args.track, args.degradation_class)
     test_ids = manifest_ids(read_jsonl(args.test_manifest), "test")
     evaluation_ids = manifest_ids(read_jsonl(args.evaluation_manifest), "evaluation")
@@ -312,11 +351,17 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     )
     for parser in (score, validate):
         parser.add_argument("--track", choices=TRACKS, required=True)
-        parser.add_argument("--degradation-class")
-        parser.add_argument("--evaluation-manifest", type=Path, required=True)
-    for name in ("degraded-root", "clean-root", "restored-manifest", "output"):
+        parser.add_argument(
+            "--degradation-class", help="One Simple class slug, or all for all 19 classes"
+        )
+        parser.add_argument("--evaluation-manifest", type=Path)
+        parser.add_argument(
+            "--runs-root", type=Path, help="Class run folders when --degradation-class all"
+        )
+    for name in ("degraded-root", "clean-root", "output"):
         score.add_argument(f"--{name}", type=Path, required=True)
-    validate.add_argument("--test-manifest", type=Path, required=True)
+    score.add_argument("--restored-manifest", type=Path)
+    validate.add_argument("--test-manifest", type=Path)
     validate.add_argument("--submission", type=Path, required=True)
     validate.add_argument(
         "--allow-legacy",
@@ -325,3 +370,13 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     )
     score.set_defaults(submission_command=score_submission)
     validate.set_defaults(submission_command=validate_submission)
+    from .submission_batch import bundle_command
+
+    bundle = commands.add_parser(
+        "bundle-submissions", help="Package class exports in one upload ZIP"
+    )
+    bundle.add_argument("--track", choices=TRACKS, required=True)
+    bundle.add_argument("--degradation-class", default="all", help="One Simple class, or all")
+    bundle.add_argument("--submissions-root", type=Path, required=True)
+    bundle.add_argument("--output", type=Path, required=True)
+    bundle.set_defaults(submission_command=bundle_command)
